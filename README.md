@@ -12,11 +12,11 @@
 
 **Mac con Apple Silicon (M1 o posterior), macOS 14 o superior.**
 
-[⬇️ Descargar instalador .pkg](https://github.com/DiegoEustaquio12/PyVision-H-bitos-Posturales/releases/download/v0.1.0-pkg/PyVision-0.1.0-macos-arm64.pkg) · [Ver versión del instalador](https://github.com/DiegoEustaquio12/PyVision-H-bitos-Posturales/releases/tag/v0.1.0-pkg)
+[⬇️ Descargar instalador .pkg](https://github.com/DiegoEustaquio12/PyVision-H-bitos-Posturales/releases/download/v0.1.1-pkg/PyVision-0.1.1-macos-arm64.pkg) · [Ver versión del instalador](https://github.com/DiegoEustaquio12/PyVision-H-bitos-Posturales/releases/tag/v0.1.1-pkg)
 
 1. Descarga el archivo `.pkg` y ábrelo.
 2. Sigue el asistente y pulsa **Continuar** e **Instalar**.
-3. Abre **PyVision** desde Aplicaciones y concede permiso de cámara si deseas usar el monitoreo.
+3. Abre **PyVision** desde Aplicaciones y pulsa **Prender cámara** para solicitar el permiso de cámara. Si ya lo concediste, el monitoreo comienza durante la sesión de trabajo. Si lo denegaste, usa **Abrir ajustes de cámara** para cambiarlo en macOS.
 
 ### Dar permiso al instalador si macOS lo bloquea
 
@@ -34,7 +34,7 @@ Al abrir PyVision por primera vez, macOS puede pedir otra autorización en **Pri
 
 Consulta la [guía de Apple](https://support.apple.com/es-mx/102445) para más información.
 
-También está disponible la [imagen .dmg](https://github.com/DiegoEustaquio12/PyVision-H-bitos-Posturales/releases/download/v0.1.0-macos-arm64/PyVision-0.1.0-macos-arm64.dmg).
+También está disponible la [imagen .dmg](https://github.com/DiegoEustaquio12/PyVision-H-bitos-Posturales/releases/download/v0.1.1-macos-arm64/PyVision-0.1.1-macos-arm64.dmg).
 
 ---
 

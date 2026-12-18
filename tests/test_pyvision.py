@@ -198,6 +198,19 @@ class AplicacionTest(TestCase):
         self.assertEqual(reloj.remaining_seconds, 60000)
         self.assertEqual(fases.count(), 2)
 
+    def test_prender_camara_solicita_permiso_sin_iniciar_sesion(self):
+        dashboard = self.ventana.ventanaDashboard
+        self.assertEqual(dashboard.botonCamara.text(), "Prender cámara")
+        with patch.object(dashboard.permiso_camara, "solicitar") as solicitar:
+            dashboard.botonCamara.click()
+            solicitar.assert_called_once()
+            dashboard.permiso_camara.resuelto.emit(True)
+            self.assertIsNone(dashboard.vision_worker)
+            self.assertEqual(dashboard.botonCamara.text(), "Apagar cámara")
+            dashboard.botonCamara.click()
+            self.assertEqual(dashboard.botonCamara.text(), "Prender cámara")
+            self.assertFalse(self.historial.preferencia("camara", True))
+
     def test_permiso_de_camara_denegado_y_respuesta_despues_de_pausar(self):
         dashboard = self.ventana.ventanaDashboard
 

@@ -29,7 +29,7 @@ class WidConfiguracion(QWidget):
         layout.addWidget(self.sonido)
 
         self.camara = QCheckBox("Usar cámara durante los bloques de trabajo")
-        self.camara.setChecked(historial.preferencia("camara", True))
+        self.camara.setChecked(historial.preferencia("camara", False))
         self.camara.toggled.connect(self.cambiar_camara)
         layout.addWidget(self.camara)
 
@@ -50,6 +50,8 @@ class WidConfiguracion(QWidget):
 
     def showEvent(self, event):
         super().showEvent(event)
+        with QSignalBlocker(self.camara):
+            self.camara.setChecked(self.historial.preferencia("camara", False))
         self.actualizar_camaras()
 
     def actualizar_camaras(self):

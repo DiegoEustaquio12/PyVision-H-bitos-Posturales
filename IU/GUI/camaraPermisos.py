@@ -30,6 +30,13 @@ class PermisoCamara(QObject):
         else:
             self.resuelto.emit(estado == av.AVAuthorizationStatusAuthorized)
 
+    def denegado(self):
+        if sys.platform != "darwin":
+            return False
+        import AVFoundation as av
+        estado = av.AVCaptureDevice.authorizationStatusForMediaType_(av.AVMediaTypeVideo)
+        return estado in (av.AVAuthorizationStatusDenied, av.AVAuthorizationStatusRestricted)
+
     @Slot(bool)
     def _resolver(self, autorizado):
         self.pendiente = False

@@ -1,6 +1,6 @@
 from IU.recursos import recurso
 from PySide6.QtCore import Qt, QSize, QUrl, Signal, Slot, QTimer
-from PySide6.QtGui import QAction, QIcon, QPixmap, QColor, QImage
+from PySide6.QtGui import QAction, QIcon, QPixmap, QColor, QImage, QDesktopServices
 from PySide6.QtWidgets import QWidget, QFrame, QVBoxLayout, QHBoxLayout, QLabel, QScrollArea, QPushButton, QMenu, \
     QSizePolicy, QComboBox, QDialog, QGraphicsDropShadowEffect
 from IU.estilosProject import *
@@ -45,7 +45,7 @@ class WidDashboard(QWidget):
         self._tramo_inicio = None
         self._duracion_acumulada = 0.0
         self._sonido_activo = historial.preferencia("sonido", True)
-        self._usar_camara = historial.preferencia("camara", True)
+        self._usar_camara = historial.preferencia("camara", False)
         self._dispositivo_camara = historial.preferencia("dispositivo_camara", None)
         self._cerrado = False
         self._limite_reconexion = None
@@ -335,7 +335,10 @@ class WidDashboard(QWidget):
         self.botonPrueba.clicked.connect(self.alternar_sesion)
         self.botonReintentar = QPushButton("Reintentar cámara")
         self.botonReintentar.setStyleSheet(botonSecion)
-        self.botonReintentar.clicked.connect(self.actualizar_estado_vision)
+        self.botonReintentar.clicked.connect(self._reintentar_camara)
+        self.botonCamara = QPushButton()
+        self.botonCamara.setStyleSheet(botonSecion)
+        self.botonCamara.clicked.connect(self._alternar_camara)
         self.botonReintentar.hide()
         self.setStyleSheet(botonSecion)
 
@@ -365,6 +368,8 @@ class WidDashboard(QWidget):
         layoutDetect.addSpacing(10)
         layoutDetect.addWidget(self.botonPrueba)
         layoutDetect.addWidget(self.botonReintentar)
+        layoutDetect.addWidget(self.botonCamara)
+        self._actualizar_boton_camara()
         #layoutDetect.addWidget(timeSeccionTxt)
         #layoutDetect.addWidget(self.visionButton, alignment= Qt.AlignmentFlag.AlignLeft)
 
@@ -796,12 +801,17 @@ QScrollArea > QWidget > QWidget {
 
     @Slot(bool)
     def _abrir_camara_con_permiso(self, autorizado):
-        if not self._debe_usar_camara() or self.vision_worker is not None:
+        if not self._usar_camara or self._cerrado or self.vision_worker is not None:
             return
         if not autorizado:
             self._mostrar_error_camara("Sin permiso de cámara")
+            self.botonReintentar.setText("Abrir ajustes de cámara")
+            return
+        if not self._debe_usar_camara():
+            self.mostrar_placeholder_camera("Cámara lista para la sesión")
             return
 
+        self.botonReintentar.setText("Reintentar cámara")
         try:
             iniciada = visonAdapter.iniciar_vision(self._dispositivo_camara)
         except (FileNotFoundError, visonAdapter.CamaraNoDisponible) as error:
@@ -862,8 +872,27 @@ QScrollArea > QWidget > QWidget {
             self.progressTime.sonidos_alerta.stop()
         self._actualizar_sonido(self._estado_anterior)
 
+    def _actualizar_boton_camara(self):
+        self.botonCamara.setText("Apagar cámara" if self._usar_camara else "Prender cámara")
+
+    def _alternar_camara(self):
+        self.historial.guardar_preferencia("camara", not self._usar_camara)
+        activada = not self._usar_camara
+        self.configurar_camara(activada)
+        if activada and not self._debe_usar_camara():
+            self.permiso_camara.solicitar()
+
+    def _reintentar_camara(self):
+        import sys
+        if sys.platform == "darwin" and self.permiso_camara.denegado():
+            QDesktopServices.openUrl(QUrl("x-apple.systempreferences:com.apple.preference.security?Privacy_Camera"))
+            self.estatusTxt.setText("Autoriza la cámara en Ajustes y vuelve a intentar")
+        else:
+            self.actualizar_estado_vision()
+
     def configurar_camara(self, activada): #boton prendido/apagado MODULO VISION
         self._usar_camara = activada
+        self._actualizar_boton_camara()
         self.actualizar_estado_vision()
 
     def seleccionar_camara(self, dispositivo):
