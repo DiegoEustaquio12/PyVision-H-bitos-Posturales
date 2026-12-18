@@ -1,5 +1,4 @@
-from threading import activeCount
-
+from IU.recursos import recurso
 from PySide6.QtCore import Qt, QSize, Signal
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QLabel, QCheckBox, QFrame, QPushButton, QSizePolicy
 from PySide6.QtGui import QIcon
@@ -15,7 +14,7 @@ class tareaTarget(QFrame):
     solicitudEliminar = Signal(object)
     contador_id = 0
 
-    def __init__(self, texto="No Asignada", id_tarea=None):
+    def __init__(self, texto="No Asignada", id_tarea=None, completada=False):
         super().__init__()
 
         if id_tarea is None:
@@ -23,7 +22,7 @@ class tareaTarget(QFrame):
             id_tarea = tareaTarget.contador_id
         self.id_tarea = id_tarea
 
-        self.completada = False
+        self.completada = bool(completada)
         self.en_sesion = False
 
         self.setStyleSheet('''
@@ -46,6 +45,10 @@ class tareaTarget(QFrame):
         self.tareasLayout.setContentsMargins(15,3,10,3)
 
         self.trabajoLabel = QLabel(texto)
+        self.trabajoLabel.setTextFormat(Qt.TextFormat.PlainText)
+        self.trabajoLabel.setToolTip(texto)
+        self.trabajoLabel.setMinimumWidth(0)
+        self.trabajoLabel.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self.trabajoLabel.setStyleSheet('''
         font-size:12px;
         border-color: transparent;
@@ -54,14 +57,17 @@ class tareaTarget(QFrame):
         
         ''')
         self.checkTrabajo = QCheckBox()
+        self.checkTrabajo.setChecked(self.completada)
+        self.checkTrabajo.setAccessibleName(f"Completar {texto}")
 
 
-        self.iconNormal = QIcon("pictures/delete.svg")
-        self.iconHover = QIcon("pictures/deleteRed.svg")
+        self.iconNormal = QIcon(recurso("pictures/delete.svg"))
+        self.iconHover = QIcon(recurso("pictures/deleteRed.svg"))
 
 
         self.deleteButton = QPushButton()
         self.deleteButton.setIcon(self.iconNormal)
+        self.deleteButton.setAccessibleName(f"Eliminar {texto}")
         self.deleteButton.setIconSize(QSize(17, 17))
         self.deleteButton.setFixedWidth(28)
         self.deleteButton.setFixedHeight(28)
@@ -76,17 +82,18 @@ class tareaTarget(QFrame):
         QPushButton:hover {
         background-color: transparent;
         border: none;
+        }
         ''')
 
 
 
-        self.tareasLayout.addWidget(self.trabajoLabel)
-        self.tareasLayout.addStretch()
+        self.tareasLayout.addWidget(self.trabajoLabel, 1)
         self.tareasLayout.addWidget(self.checkTrabajo)
         self.tareasLayout.addWidget(self.deleteButton)
 
         self.checkTrabajo.stateChanged.connect(self._checkbox_cambiado)
         self.deleteButton.clicked.connect(self.eliminarTarea)
+        self.actualizarEstilo()
 
     def marcar_en_sesion(self, activo: bool):
         self.en_sesion = activo

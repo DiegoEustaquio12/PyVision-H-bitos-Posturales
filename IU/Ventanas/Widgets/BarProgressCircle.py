@@ -1,7 +1,9 @@
+from time import monotonic
+
+from IU.recursos import recurso
 from PySide6.QtCore import Qt, QRectF, QTimer, Signal, QUrl
-from PySide6.QtGui import QPainter, QPen, QColor, QFont
-from PySide6.QtWidgets import QWidget, QApplication, QVBoxLayout
-import sys
+from PySide6.QtGui import QPainter, QPen, QColor
+from PySide6.QtWidgets import QWidget
 from PySide6.QtMultimedia import QSoundEffect
 
 
@@ -12,7 +14,7 @@ class WidgetCirculo(QWidget):
         super().__init__()
         self.bar_width = 14
         self.textColor = QColor("#FFFFFF")
-        self.setMinimumSize(200, 200)
+        self.setMinimumSize(145, 145)
 
         self.workSeconds = 10 * 60
         self.restSeconds = 5* 60
@@ -20,6 +22,7 @@ class WidgetCirculo(QWidget):
 
         self.total_seconds = self.workSeconds
         self.remaining_seconds = self.total_seconds * 1000
+        self._limite = None
 
         self.timer = QTimer(self)
         self.timer.setInterval(100)
@@ -27,42 +30,47 @@ class WidgetCirculo(QWidget):
         #self.timer.start()
 
 
-        self.sonidos_alerta =QSoundEffect()
-        self.sonidos_alerta.setSource(QUrl.fromLocalFile("sounds/alarmaPomodoro.wav"))
+        self.sonidos_alerta = QSoundEffect(self)
+        self.sonido_activo = True
+        self.sonidos_alerta.setSource(QUrl.fromLocalFile(recurso("sounds/alarmaPomodoro.wav")))
         self.sonidos_alerta.setVolume(0.5)
 
         self.yaSonoAlerta = False
 
     def updateCirculo(self):
-        self.remaining_seconds -= self.timer.interval()
+        if self._limite is None:
+            return
+        self.remaining_seconds = max(0, (self._limite - monotonic()) * 1000)
 
-        if self.remaining_seconds == 3600:
-            self.sonidos_alerta.play()
+        if self.remaining_seconds <= 3600 and not self.yaSonoAlerta:
+            if self.sonido_activo:
+                self.sonidos_alerta.play()
+            self.yaSonoAlerta = True
 
         if self.remaining_seconds <= 0:
             #self.remaining_seconds = 0
             self.finished.emit()
             self.alternarFase()
             #self.reiniciar()
-            self.timer.start()
 
         self.update()
 
-    def set_tiempos(self, work_seconds, rest_seconds):
+    def set_tiempos(self, work_seconds, rest_seconds, mantener_en_marcha=False):
         """Se llama desde el QMenu al elegir una opción (Pomodoro/Enfoque/Predeterminado)."""
         self.workSeconds = work_seconds
         self.restSeconds = rest_seconds
         #self.working = True
-        self.total_seconds = self.workSeconds
-        self.remaining_seconds = self.total_seconds * 1000
+        self.reiniciar(reanudar=mantener_en_marcha and self.runningTime())
         #self.timer.stop()
         #self.cambioFase.emit(self.working)
-        self.update()
 
     def alternarFase(self):
-        self.working = not self.working
+        self.working = not self.working or self.restSeconds == 0
         self.total_seconds = self.workSeconds if self.working else self.restSeconds
         self.remaining_seconds = self.total_seconds * 1000
+        self.yaSonoAlerta = False
+        if self.timer.isActive():
+            self._limite = monotonic() + self.total_seconds
         self.cambioFase.emit(self.working)
 
 
@@ -111,7 +119,10 @@ class WidgetCirculo(QWidget):
 
         # Texto
         painter.setPen(self.textColor)
-        painter.setFont(QFont("Segoe UI", int(lado * 0.18), QFont.Bold))
+        fuente = painter.font()
+        fuente.setPointSize(max(1, int(lado * 0.18)))
+        fuente.setBold(True)
+        painter.setFont(fuente)
         painter.drawText(self.rect(), Qt.AlignCenter, self.get_time_text())
 
     def get_progress_color(self, fraction):
@@ -128,16 +139,28 @@ class WidgetCirculo(QWidget):
         return color2
 
     def iniciar(self):
-        if self.remaining_seconds <= 0:
-            self.reiniciar()
+        if self.timer.isActive():
+            return
+        self._limite = monotonic() + self.remaining_seconds / 1000
         self.timer.start()
 
     def pausar(self):
+        if self._limite is not None:
+            self.remaining_seconds = max(0, (self._limite - monotonic()) * 1000)
         self.timer.stop()
+        self._limite = None
+        self.sonidos_alerta.stop()
+        self.update()
 
-    def reiniciar(self):
-        self.timer.stop()
+    def reiniciar(self, reanudar=False):
+        self.pausar()
+        self.working = True
+        self.total_seconds = self.workSeconds
         self.remaining_seconds = self.total_seconds * 1000
+        self.yaSonoAlerta = False
+        if reanudar:
+            self.iniciar()
+        self.cambioFase.emit(self.working)
         self.update()
 
     def runningTime(self):

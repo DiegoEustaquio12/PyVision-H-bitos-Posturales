@@ -7,8 +7,8 @@ class ResumenSesion:
     fecha_inicio: datetime
     fecha_fin: datetime
     duracion_segundos: int
-    minutos_buena_postura: int
-    minutos_mala_postura: int
+    minutos_buena_postura: float
+    minutos_mala_postura: float
     tareas_completadas: list[int] = field(default_factory=list)
 
     @property

@@ -13,3 +13,5 @@ Thumbs.db
 # VS Code
 .vscode/
 .idea/
+
+dist-macos/

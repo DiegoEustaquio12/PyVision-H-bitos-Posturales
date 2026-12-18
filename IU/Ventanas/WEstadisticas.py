@@ -1,11 +1,9 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QWidget, QFrame, QVBoxLayout, QLabel, QHBoxLayout
 
-from IU.Ventanas.sessionStats import ResumenSesion
 from IU.estilosProject import *
-from datetime import date, datetime
+from datetime import date
 
-from IU.Ventanas.dataEstaditicas.Datapruba import generar_sesiones_prueba
 from IU.Ventanas.dataEstaditicas.headmap import HeatmapActividad
 from IU.Ventanas.dataEstaditicas.DonutWidget import DonutPostura
 from IU.Ventanas.dataEstaditicas.tendenciaWidget import TendenciaWidget
@@ -14,10 +12,16 @@ from PySide6.QtCore import QTimer
 
 
 class WidEstadisticas(QWidget):
-    def __init__(self, parent: QWidget | None = None):
+    def __init__(self, historial, dashboard, parent: QWidget | None = None):
         super().__init__(parent)
+        self.historial = historial
+        self.dashboard = dashboard
+        self._sesiones = []
+        self._anio = date.today().year
         self.setStyleSheet(estadisticas)
         self._construir_ui()
+        self.dashboard.sesion_guardada.connect(self.recargar_historial)
+        self.recargar_historial()
 
 
     def _construir_ui(self) -> None:
@@ -34,10 +38,7 @@ class WidEstadisticas(QWidget):
         layout_principal.addWidget(titulo, stretch=6)
 
         # --- Heatmap (ancho completo) ---
-        hoy = datetime.now().date()
-        dias_transcurridos = (hoy - date(hoy.year, 1, 1)).days + 1
-        sesiones_prueba = generar_sesiones_prueba(dias_atras=dias_transcurridos)
-        self.heatmap = HeatmapActividad(sesiones_prueba, anio=hoy.year)
+        self.heatmap = HeatmapActividad(anio=self._anio)
 
 
         layout_principal.addWidget(self.heatmap, stretch= 40)
@@ -46,15 +47,13 @@ class WidEstadisticas(QWidget):
         fila_inferior = QHBoxLayout()
         fila_inferior.setSpacing(20)
 
-        self.dona_placeholder = DonutPostura(sesiones_prueba)
+        self.dona_placeholder = DonutPostura()
         self.setObjectName("Widgets")
-        self._contador_postura = None
         self._timer_dona = QTimer(self)
         self._timer_dona.setInterval(1000)  # se actualiza cada segundo
         self._timer_dona.timeout.connect(self._actualizar_dona_en_vivo)
-        self._timer_dona.start()
 
-        self.linea_placeholder = TendenciaWidget(sesiones_prueba)
+        self.linea_placeholder = TendenciaWidget()
 
         # Proporción 35 / 65 vía stretch factors
         fila_inferior.addWidget(self.dona_placeholder, 35)
@@ -64,19 +63,28 @@ class WidEstadisticas(QWidget):
 
         self.setLayout(layout_principal)
 
-    def set_contador_postura(self, contador):
-        self._contador_postura = contador
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.recargar_historial()
+        self._timer_dona.start()
+
+    def hideEvent(self, event):
+        self._timer_dona.stop()
+        super().hideEvent(event)
+
+    def recargar_historial(self):
+        self._sesiones = self.historial.sesiones()
+        self._anio = date.today().year
+        self.heatmap.set_sesiones(self._sesiones, anio=self._anio)
+        self.linea_placeholder.set_sesiones(self._sesiones)
+        self._actualizar_dona_en_vivo()
 
     def _actualizar_dona_en_vivo(self):
-        if self._contador_postura is None:
+        if date.today().year != self._anio:
+            self.recargar_historial()
             return
-        r = self._contador_postura.obtener_resumen()
-        ahora = datetime.now()
-        resumen = ResumenSesion(
-            fecha_inicio=ahora,
-            fecha_fin=ahora,
-            duracion_segundos=0,
-            minutos_buena_postura=r["tiempo_correcta"],  # ojo: van en SEGUNDOS, no minutos
-            minutos_mala_postura=r["tiempo_incorrecta"],  # el nombre del campo no importa, es solo proporción
-        )
-        self.dona_placeholder.set_sesiones([resumen])
+        actual = self.dashboard.resumen_sesion_actual()
+        sesiones = self._sesiones
+        if actual and (actual.minutos_buena_postura or actual.minutos_mala_postura):
+            sesiones = [*sesiones, actual]
+        self.dona_placeholder.set_sesiones(sesiones)

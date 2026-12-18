@@ -20,27 +20,27 @@ from IU.estilosProject import dialogSetTiempo
 
 class dialogNewTime(QDialog):
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, trabajo=25 * 60, descanso=5 * 60, nombre='', en_marcha=False):
         super().__init__(parent)
 
         self.nombreSet = None
         self.setTrabajo = None
         self.setDescanso = None
 
-        self.setWindowTitle(" ")
-        self.setFixedSize(400, 535)
+        self.setWindowTitle("Personalizar tiempos")
+        self.setMinimumWidth(370)
 
         self.setStyleSheet(dialogSetTiempo)
 
         mainLayout = QVBoxLayout(self)
         mainLayout.setContentsMargins(25, 20, 25, 20)
-        mainLayout.setSpacing(20)
+        mainLayout.setSpacing(12)
 
         # ------------------------
         # Título
         # ------------------------
 
-        lblTitle = QLabel("Nuevo temporizador")
+        lblTitle = QLabel("Personalizar tiempos")
         lblTitle.setObjectName("title")
         lblTitle.setAlignment(Qt.AlignCenter)
 
@@ -66,7 +66,10 @@ class dialogNewTime(QDialog):
         lblNombre.setText("Nombre del temporizador")
 
         self.txtNombre = QLineEdit()
-        self.txtNombre.setPlaceholderText("Asignación")
+        self.txtNombre.setText(nombre)
+        self.txtNombre.setPlaceholderText("Opcional")
+        self.txtNombre.setMaxLength(60)
+        lblNombre.setBuddy(self.txtNombre)
 
         mainLayout.addWidget(lblNombre)
         mainLayout.addWidget(self.txtNombre)
@@ -81,13 +84,18 @@ class dialogNewTime(QDialog):
         gridTrabajo = QGridLayout()
 
         self.spMinTrabajo = QSpinBox()
-        self.spMinTrabajo.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+        self.spMinTrabajo.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.UpDownArrows)
+        self.spMinTrabajo.setAccessibleName("Minutos de trabajo")
+        self.spMinTrabajo.setKeyboardTracking(False)
         self.spMinTrabajo.setRange(0, 999)
-        self.spMinTrabajo.setValue(25)
+        self.spMinTrabajo.setValue(trabajo // 60)
 
         self.spSegTrabajo = QSpinBox()
-        self.spSegTrabajo.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+        self.spSegTrabajo.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.UpDownArrows)
+        self.spSegTrabajo.setAccessibleName("Segundos de trabajo")
+        self.spSegTrabajo.setKeyboardTracking(False)
         self.spSegTrabajo.setRange(0, 59)
+        self.spSegTrabajo.setValue(trabajo % 60)
 
         gridTrabajo.addWidget(self.spMinTrabajo, 0, 0)
         gridTrabajo.addWidget(self.spSegTrabajo, 0, 1)
@@ -114,13 +122,18 @@ class dialogNewTime(QDialog):
         gridDescanso = QGridLayout()
 
         self.spMinDescanso = QSpinBox()
-        self.spMinDescanso.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+        self.spMinDescanso.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.UpDownArrows)
+        self.spMinDescanso.setAccessibleName("Minutos de descanso")
+        self.spMinDescanso.setKeyboardTracking(False)
         self.spMinDescanso.setRange(0, 999)
-        self.spMinDescanso.setValue(5)
+        self.spMinDescanso.setValue(descanso // 60)
 
         self.spSegDescanso = QSpinBox()
-        self.spSegDescanso.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+        self.spSegDescanso.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.UpDownArrows)
+        self.spSegDescanso.setAccessibleName("Segundos de descanso")
+        self.spSegDescanso.setKeyboardTracking(False)
         self.spSegDescanso.setRange(0, 59)
+        self.spSegDescanso.setValue(descanso % 60)
 
         gridDescanso.addWidget(self.spMinDescanso, 0, 0)
         gridDescanso.addWidget(self.spSegDescanso, 0, 1)
@@ -137,18 +150,31 @@ class dialogNewTime(QDialog):
         mainLayout.addWidget(lblDescanso)
         mainLayout.addLayout(gridDescanso)
 
-        mainLayout.addStretch()
+        indicacion = QLabel("Deja el descanso en 0:00 para omitirlo.")
+        indicacion.setWordWrap(True)
+        mainLayout.addWidget(indicacion)
+        if en_marcha:
+            cambio = QLabel("Al aplicar, empieza un nuevo bloque de trabajo dentro de la misma sesión.")
+            cambio.setWordWrap(True)
+            mainLayout.addWidget(cambio)
 
         # ------------------------
         # Botón
         # ------------------------
 
-        self.btnAgregar = QPushButton("Agregar")
+        self.btnAgregar = QPushButton("Guardar y aplicar")
         self.btnAgregar.setCursor(Qt.PointingHandCursor)
 
         self.btnAgregar.clicked.connect(self.accept)
 
-        mainLayout.addWidget(self.btnAgregar)
+        cancelar = QPushButton("Cancelar")
+        cancelar.setAutoDefault(False)
+        cancelar.clicked.connect(self.reject)
+        botones = QHBoxLayout()
+        botones.addWidget(cancelar)
+        botones.addWidget(self.btnAgregar)
+        self.btnAgregar.setDefault(True)
+        mainLayout.addLayout(botones)
 
     @property
     def nombreTemporizador(self) -> str:
@@ -171,53 +197,30 @@ class dialogNewTime(QDialog):
         return self.spSegDescanso.value()
 
     def accept(self):
+        for campo in (self.spMinTrabajo, self.spSegTrabajo, self.spMinDescanso, self.spSegDescanso):
+            if not campo.hasAcceptableInput():
+                campo.setFocus()
+                return
+            campo.interpretText()
 
-        nombre = self.txtNombre.text().strip()
-
-        # Validar nombre
-        if not nombre:
-            QMessageBox.warning(
-                self,
-                "Nombre requerido",
-                "Ingresa un nombre para el temporizador."
-            )
-            self.txtNombre.setFocus()
-            return
-
+        trabajo = self.minTrabajo * 60 + self.segTrabajo
         # Validar tiempo de trabajo
-        if (self.spMinTrabajo.value() == 0 and
-                self.spSegTrabajo.value() == 0):
-            QMessageBox.warning(
-                self,
-                "Tiempo inválido",
-                "El tiempo de trabajo no puede ser 00:00."
-            )
+        if trabajo == 0:
+            QMessageBox.warning(self, "Tiempo inválido", "El tiempo de trabajo debe durar al menos un segundo.")
             self.spMinTrabajo.setFocus()
             return
 
         # Validar tiempo de descanso
-        if (self.spMinDescanso.value() == 0 and
-                self.spSegDescanso.value() == 0):
-            QMessageBox.warning(
-                self,
-                "Tiempo inválido",
-                "El tiempo de descanso no puede ser 00:00."
-            )
-            self.spMinDescanso.setFocus()
-            return
+        descanso = self.minDescanso * 60 + self.segDescanso
+
+        # Validar nombre
+        nombre = self.nombreTemporizador or f"{self.minTrabajo}:{self.segTrabajo:02d} / {self.minDescanso}:{self.segDescanso:02d}"
 
         #all correct
-        super().accept()
-        print(f"Nombre: {nombre}")
-        print(f"Tiempos de Trabajo: {self.spMinTrabajo.value()} : {self.spSegTrabajo.value()}")
-        print(f"Tiempos de Descanso: {self.spMinDescanso.value()} : {self.spSegDescanso.value()}")
-
-        self.setTrabajo = (self.spMinTrabajo.value() * 60) + self.spSegTrabajo.value()
-        self.setDescanso = (self.spMinDescanso.value() * 60) + self.spSegDescanso.value()
+        self.setTrabajo = trabajo
+        self.setDescanso = descanso
         self.nombreSet = nombre
-
-        print(f"Tiempo de trabajo: {self.setTrabajo}, Tiempo de descanso: {self.setDescanso}, Nombre: {self.nombreSet}")
-
+        super().accept()
 
 
 #app = QApplication(sys.argv)

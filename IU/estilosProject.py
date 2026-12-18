@@ -44,30 +44,18 @@ imagenes = '''
     
 '''
 
-buttonSide = '''
-
-    QPushButton {
-    font-family: Inter;
-    background-color: #2B2D31;
-    border-radius: 10px;
-    background-color: none; 
-    border: none;
-    font-size: 17px;
-    text-align: left;
-    padding: 9px;
-    font-bold: 0px;
-    
+buttonSide = """
+    QToolButton {
+        color: #f4f5f6;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        padding: 4px 7px;
+        font-size: 14px;
     }
-    
-    QPushButton:hover {
-    background-color: #2B2D31;
-    font-bold: 10px;
-    font-size: 20px;
-   
-    }
-
-'''
-
+    QToolButton:hover { background: #2b2d31; }
+    QToolButton:focus { border-color: #79aaff; }
+"""
 
 estado1 ="""
     background-color: #056d38;      
@@ -101,7 +89,7 @@ contadores = '''
             font-size: 18px;     
          
             border: transparent;
-            font-family: Inter;                            
+            font-family: "Helvetica Neue";
             background-color: Transparent;
             font-weight: bold;
          

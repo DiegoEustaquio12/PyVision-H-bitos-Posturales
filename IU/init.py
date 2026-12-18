@@ -1,25 +1,29 @@
+from IU.recursos import recurso
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget,
-    QHBoxLayout, QVBoxLayout, QFrame, QLabel, QPushButton, QStackedWidget, QGraphicsDropShadowEffect)
+    QHBoxLayout, QVBoxLayout, QFrame, QLabel, QToolButton, QStackedWidget, QScrollArea)
 from PySide6.QtGui import (QPixmap, QIcon, QColor)
 from PySide6.QtCore import Qt, QSize, QPropertyAnimation, QEasingCurve
 import sys
-from estilosProject import *
+from IU.estilosProject import estilo1, imagenes, buttonSide
 from IU.Ventanas.WEstadisticas import WidEstadisticas
 from IU.Ventanas.WDashboard import WidDashboard
 from IU.Ventanas.WObjetivos import WidObjetivos
 from IU.Ventanas.WConsejos import WidConsejos
 from IU.Ventanas.WUsers import WidUsers
 from IU.Ventanas.WConfig import WidConfiguracion
-from IU.Ventanas.Widgets.structureTime import ContadorPostura
+from secciones.historial import Historial
 
 
 class PyVisionWindow(QMainWindow):
-    def __init__(self):
+    def __init__(self, historial=None):
         super().__init__()
-        self.setWindowTitle(" ")
-        self.setWindowIcon(QIcon("pictures/logoLab.svg"))
-        self.setMinimumSize(1170, 750)
+        self.setWindowTitle("PyVision")
+        self.historial = historial if historial is not None else Historial()
+        self.setWindowIcon(QIcon(recurso("pictures/logoLab.svg")))
+        self.setMinimumSize(620, 420)
+        disponible = QApplication.primaryScreen().availableGeometry()
+        self.resize(min(1170, disponible.width() - 30), min(750, disponible.height() - 40))
         self.setStyleSheet(estilo1)
 
         # Widget central
@@ -38,57 +42,54 @@ class PyVisionWindow(QMainWindow):
 
 
         self.sidebarLayout = QVBoxLayout()
+        self.sidebarLayout.setContentsMargins(7, 8, 7, 8)
+        self.sidebarLayout.setSpacing(5)
+        self._menu_expandido = False
         #self.sidebarLayout.setContentsMargins(0,0,0,0)
 
 
         self.logo = QLabel()
+        self.logo.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         self.logo.setStyleSheet(imagenes)
-        self.logo.setPixmap(QPixmap("pictures/logo3.png").scaled(100, 100,
-                                                                Qt.AspectRatioMode.KeepAspectRatio,
-                                                                Qt.TransformationMode.SmoothTransformation))
+        self._logo = QPixmap(recurso("pictures/logo3.png"))
         self.logo.setFixedHeight(60)
+        self._actualizar_logo()
 
         #self.logo.setScaledContents(True)
-        buttonToggle = QPushButton()
-        buttonDash = QPushButton("    Dashboard")
-        buttonEstadisticas = QPushButton("    Estadísticas")
-        buttonObjetivos = QPushButton("    Objetivos")
-        buttonConsejos = QPushButton("    Consejos")
-        buttonUsuarios = QPushButton("    Usuarios")
-        buttonConfiguracion = QPushButton("    Configuración")
+        buttonToggle = QToolButton()
+        buttonToggle.setAccessibleName("Expandir o contraer menú")
+        buttonToggle.setToolTip(buttonToggle.accessibleName())
+        buttonToggle.setIcon(QIcon(recurso("pictures/column.svg")))
+        buttonToggle.setStyleSheet(buttonSide)
+        buttonToggle.setIconSize(QSize(23, 23))
+        buttonToggle.setMinimumHeight(38)
 
-        self.sidebarLayout.addWidget(self.logo, alignment= Qt.AlignmentFlag.AlignHCenter |
-                                                           Qt.AlignmentFlag.AlignTop)
+        buttonDash = self._boton_navegacion("Dashboard", "dash.svg")
+        buttonEstadisticas = self._boton_navegacion("Estadísticas", "statistics.svg")
+        buttonObjetivos = self._boton_navegacion("Objetivos", "goals.svg")
+        buttonConsejos = self._boton_navegacion("Consejos", "health.svg")
+        buttonUsuarios = self._boton_navegacion("Usuarios", "users.svg")
+        buttonConfiguracion = self._boton_navegacion("Configuración", "settings.svg")
 
-
-        botonesLayout = [buttonToggle, buttonDash,buttonEstadisticas, buttonObjetivos, buttonConsejos
-                         , buttonUsuarios, buttonConfiguracion]
-
-        buttonToggle.setIcon(QIcon("pictures/column.svg"))
-        buttonDash.setIcon(QIcon("pictures/dash.svg"))
-        buttonEstadisticas.setIcon(QIcon("pictures/statistics.svg"))
-        buttonObjetivos.setIcon(QIcon("pictures/goals.svg"))
-        buttonConsejos.setIcon(QIcon("pictures/health.svg"))
-        buttonUsuarios.setIcon(QIcon("pictures/users.svg"))
-        buttonConfiguracion.setIcon(QIcon("pictures/settings.svg"))
-
-        for i in botonesLayout:
-            i.setStyleSheet(buttonSide)
-            i.setIconSize(QSize(24, 24))
+        self._botones_navegacion = (
+            buttonDash, buttonEstadisticas, buttonObjetivos, buttonConsejos, buttonUsuarios, buttonConfiguracion
+        )
+        self.sidebarLayout.addWidget(self.logo, alignment=Qt.AlignHCenter | Qt.AlignTop)
         buttonToggle.clicked.connect(self.moveToggle)
 
-        self.sidebarLayout.addWidget(buttonToggle, alignment= Qt.AlignmentFlag.AlignRight)
-        self.sidebarLayout.addSpacing(10)
+        self.sidebarLayout.addWidget(buttonToggle)
         self.sidebarLayout.addWidget(buttonDash)
         #self.sidebarLayout.addSpacing(60)
-        self.sidebarLayout.addSpacing(10)
         self.sidebarLayout.addWidget(buttonEstadisticas)
         #self.sidebarLayout.addSpacing(10)
         #self.sidebarLayout.addWidget(buttonObjetivos)
+        self.sidebarLayout.addWidget(buttonObjetivos)
         #self.sidebarLayout.addSpacing(10)
         #self.sidebarLayout.addWidget(buttonConsejos)
+        self.sidebarLayout.addWidget(buttonConsejos)
         self.sidebarLayout.addStretch()
         #self.sidebarLayout.addWidget(buttonUsuarios)
+        self.sidebarLayout.addWidget(buttonUsuarios)
         self.sidebarLayout.addWidget(buttonConfiguracion)
 
 
@@ -98,26 +99,23 @@ class PyVisionWindow(QMainWindow):
 
         # --- Contenido derecho: vertical (frame2 arriba | frames 3+4 abajo) ---
 
-        self.pilaFrames = QStackedWidget(ObjectName = "pila")
-        self.contador_postura = ContadorPostura()
+        self.pilaFrames = QStackedWidget(objectName="pila")
 
 
-        self.ventanaDashboard = WidDashboard()
-        self.ventanaEstadisticas = WidEstadisticas()
-        self.ventanaEstadisticas.set_contador_postura(self.ventanaDashboard.contador_postura)
-        self.ventanaObjetivos = WidObjetivos()
+        self.ventanaDashboard = WidDashboard(self.historial)
+        self.ventanaEstadisticas = WidEstadisticas(self.historial, self.ventanaDashboard)
+        self.ventanaObjetivos = WidObjetivos(self.historial)
         self.ventanaConsejos = WidConsejos()
-        self.ventanaUsuarios = WidUsers()
-        self.ventanaConfiguracion = WidConfiguracion()
+        self.ventanaUsuarios = WidUsers(self.historial)
+        self.ventanaConfiguracion = WidConfiguracion(self.historial, self.ventanaDashboard)
 
-        self.pilaFrames.addWidget(self.ventanaDashboard)
-        self.pilaFrames.addWidget(self.ventanaEstadisticas)
-        self.pilaFrames.addWidget(self.ventanaObjetivos)
-        self.pilaFrames.addWidget(self.ventanaConsejos)
-        self.pilaFrames.addWidget(self.ventanaUsuarios)
-        self.pilaFrames.addWidget(self.ventanaConfiguracion)
-
-
+        for pagina in (self.ventanaDashboard, self.ventanaEstadisticas, self.ventanaObjetivos,
+                       self.ventanaConsejos, self.ventanaUsuarios, self.ventanaConfiguracion):
+            scroll = QScrollArea()
+            scroll.setFrameShape(QFrame.Shape.NoFrame)
+            scroll.setWidgetResizable(True)
+            scroll.setWidget(pagina)
+            self.pilaFrames.addWidget(scroll)
 
         root_layout.addWidget(self.sidebar)
         root_layout.addWidget(self.pilaFrames)
@@ -130,45 +128,68 @@ class PyVisionWindow(QMainWindow):
         buttonConfiguracion.clicked.connect(lambda: self.cambiarVentana(5))
 
 
+    def _boton_navegacion(self, texto, archivo):
+        boton = QToolButton()
+        boton.setText(f"  {texto}")
+        boton.setAccessibleName(texto)
+        boton.setToolTip(texto)
+        boton.setIcon(QIcon(recurso(f"pictures/{archivo}")))
+        boton.setIconSize(QSize(23, 23))
+        boton.setMinimumHeight(38)
+        boton.setStyleSheet(buttonSide)
+        return boton
+
     def moveToggle(self):
-        expandido = self.sidebar.width() > 60
-
-        ancho_inicio = 210 if expandido else 60
-        ancho_fin = 60 if expandido else 210
-        if ancho_inicio > 60 :
-            self.logo.setPixmap(QPixmap("pictures/logo3.png").scaled(100, 100,
-                                                                    Qt.AspectRatioMode.KeepAspectRatio,
-                                                                    Qt.TransformationMode.SmoothTransformation))
-        else:
-            self.logo.setPixmap(QPixmap("pictures/logo3.png").scaled(150, 150,
-                                                                    Qt.AspectRatioMode.KeepAspectRatio,
-                                                                    Qt.TransformationMode.SmoothTransformation))
-
+        self._menu_expandido = not self._menu_expandido
+        ancho = self.sidebar.width()
+        destino = 210 if self._menu_expandido else 60
+        if hasattr(self, "anim_min"):
+            self.anim_min.stop()
+            self.anim_max.stop()
+        if not self._menu_expandido:
+            self._actualizar_menu()
 
         self.anim_min = QPropertyAnimation(self.sidebar, b"minimumWidth")
-        self.anim_min.setDuration(250)
-        self.anim_min.setStartValue(ancho_inicio)
-        self.anim_min.setEndValue(ancho_fin)
-        self.anim_min.setEasingCurve(QEasingCurve.Type.InOutCubic)
-
         self.anim_max = QPropertyAnimation(self.sidebar, b"maximumWidth")
-        self.anim_max.setDuration(250)
-        self.anim_max.setStartValue(ancho_inicio)
-        self.anim_max.setEndValue(ancho_fin)
-        self.anim_max.setEasingCurve(QEasingCurve.Type.InOutCubic)
-
-
+        for animacion in (self.anim_min, self.anim_max):
+            animacion.setDuration(250)
+            animacion.setStartValue(ancho)
+            animacion.setEndValue(destino)
+            animacion.setEasingCurve(QEasingCurve.Type.InOutCubic)
+        self.anim_max.finished.connect(self._actualizar_menu)
         self.anim_min.start()
         self.anim_max.start()
 
+    def _actualizar_menu(self):
+        estilo = Qt.ToolButtonStyle.ToolButtonTextBesideIcon if self._menu_expandido else Qt.ToolButtonStyle.ToolButtonIconOnly
+        for boton in self._botones_navegacion:
+            boton.setToolButtonStyle(estilo)
+        self._actualizar_logo()
+
+    def _actualizar_logo(self):
+        lado = 150 if self._menu_expandido else 100
+        self.logo.setFixedWidth(150 if self._menu_expandido else 34)
+        self.logo.setPixmap(self._logo.scaled(lado, lado, Qt.KeepAspectRatio, Qt.SmoothTransformation))
 
     def cambiarVentana(self, indice):
         self.pilaFrames.setCurrentIndex(indice)
 
 
 
-if __name__ == "__main__":
+    def closeEvent(self, event):
+        self.ventanaDashboard.desactivar_camara()
+        super().closeEvent(event)
+
+
+def main():
     app = QApplication(sys.argv)
+    app.setApplicationName("PyVision")
+    app.setApplicationDisplayName("PyVision")
     window = PyVisionWindow()
+    app.aboutToQuit.connect(window.ventanaDashboard.desactivar_camara)
     window.show()
-    sys.exit(app.exec())
+    return app.exec()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

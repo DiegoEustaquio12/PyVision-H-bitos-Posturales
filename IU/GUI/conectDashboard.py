@@ -6,17 +6,14 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
 
-from visionWorker1 import VisionWorker
-import visonAdapter
-import time
+from IU.GUI.camaraPermisos import PermisoCamara
+from IU.GUI.visionWorker1 import VisionWorker
+from IU.GUI import visonAdapter
 
 
 class Ventana(QWidget):
     def __init__(self):
         super().__init__()
-
-        visonAdapter.iniciar_vision()
-
 
         self.setWindowTitle("Prueba VisionWorker")
         self.resize(900, 700)
@@ -67,7 +64,40 @@ class Ventana(QWidget):
 
         self.vision_worker = VisionWorker()
         self.vision_worker.frame_ready.connect(self._actualizar_camara)
-        self.vision_worker.estado_actualizado.connect(self._actualizar_pill)
+        self.vision_worker.estado_actualizado.connect(lambda estado, _: self._actualizar_pill(estado))
+        self.vision_worker.error_camara.connect(self._actualizar_pill)
+        self._captura_iniciada = False
+        self.permiso_camara = PermisoCamara(self)
+        self.permiso_camara.resuelto.connect(self._iniciar_camara)
+
+    def _iniciar_camara(self, autorizado):
+        if not self.isVisible():
+            return
+        if not autorizado:
+            self._actualizar_pill("Sin permiso de cámara")
+            return
+        try:
+            camara_iniciada = visonAdapter.iniciar_vision()
+        except FileNotFoundError as error:
+            self._actualizar_pill(str(error))
+            return
+        if camara_iniciada:
+            self._captura_iniciada = True
+            self.vision_worker.start()
+        else:
+            self._actualizar_pill("Cámara no disponible")
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        if not self.vision_worker.isRunning():
+            self.permiso_camara.solicitar()
+
+    def closeEvent(self, event):
+        if self._captura_iniciada:
+            self._captura_iniciada = False
+            self.vision_worker.stop()
+            visonAdapter.esperar_cierre()
+        super().closeEvent(event)
 
 
     # ==========================

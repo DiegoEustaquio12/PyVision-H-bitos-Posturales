@@ -1,7 +1,7 @@
 #  PyVision: Corrección de Postura Inteligente
 > **Tu asistente personal de ergonomía basado en Visión por Computadora.** 
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org)
+[![Python](https://img.shields.io/badge/Python-3.12-blue.svg?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org)
 [![MediaPipe](https://img.shields.io/badge/MediaPipe-OpenCV-green.svg?style=for-the-badge&logo=google&logoColor=white)](https://google.github.io/mediapipe/)
 [![PySide6](https://img.shields.io/badge/UI-PySide6%20%2F%20Qt-darkneon.svg?style=for-the-badge&logo=qt&logoColor=white)](https://doc.qt.io/qtforpython-6/)
 [![ODS 3](https://img.shields.io/badge/ODS%203-Salud%20%26%20Bienestar-emerald.svg?style=for-the-badge)](https://sdgs.un.org/goals/goal3)
@@ -23,7 +23,7 @@ El sistema cuenta con un moderno dashboard oscuro diseñado en **PySide** que in
 * **Sesión de Enfoque:** Gestión del tiempo inspirada en la técnica Pomodoro con intervalos de trabajo configurables.
 * **Monitoreo en Tiempo Real:** Visualización de la malla de puntos clave (MediaPipe) sobre el feed de la cámara.
 * **Gestión de Objetivos:** Metas personalizadas a corto plazo con temporizadores y métricas de cumplimiento.
-* **Preferencias:** Control de alertas sonoras, notificaciones en pantalla y calibración de sensibilidad de postura.
+* **Preferencias:** Control de avisos sonoros y del uso de la cámara durante el enfoque.
 
 ---
 
@@ -56,25 +56,43 @@ PyVision está directamente vinculado con el **ODS 3: Salud y Bienestar** de la 
 
 * **Detección No Invasiva:** Cero sensores corporales. Solo requiere una cámara web estándar (integrada o externa).
 * **Alertas Inteligentes:** Notificaciones diseñadas para avisar únicamente cuando la mala postura es *sostenida*, evitando falsos positivos por movimientos naturales.
-* **Pausas Activas y Ergonómicas:** Al terminar los bloques de enfoque, el software sugiere ejercicios correctivos y consejos posturales personalizados.
+* **Pausas de enfoque:** El temporizador alterna trabajo y descanso. La sección Consejos reúne indicaciones para usar la cámara y programar pausas.
 * **Dashboard de Progreso:** Analíticas e historial de postura para observar la evolución y mejora de los hábitos a lo largo del tiempo.
 
 ---
 
 ## 💻 Requisitos del Sistema
 
-### Hardware Mínimo
-* **Sistema Operativo:** Windows 10 / 11 de 64 bits.
-* **Procesador:** CPU Multi-core con soporte para operaciones matriciales.
-* **Memoria RAM:** 4 GB (Mínimo).
-* **Almacenamiento:** 10 GB de espacio libre.
-* **Cámara:** Webcam estándar con resolución mínima de 720p.
+### Prueba en macOS
+
+La configuración de esta rama usa **Apple Silicon, macOS 14 o posterior y Python 3.12**.
+
+Para probar una copia con el entorno `venv` listo, abre **Probar PyVision.command** o ejecuta `venv/bin/python main.py` desde la carpeta del proyecto.
+
+Para preparar otra copia desde Terminal:
+
+```sh
+python3.12 -m venv venv
+venv/bin/python -m pip install -r requirements.txt
+venv/bin/python main.py
+```
+
+Al iniciar una sesión, macOS puede pedir permiso para la cámara. Puedes iniciar una sesión sin tareas y desactivar la cámara desde Configuración. Los ajustes, objetivos, tareas e historial se guardan en `~/Library/Application Support/PyVision/pyvision.sqlite3`. El historial contiene métricas, sin grabaciones de video.
+
+En **Configuración → Cámara** puedes elegir una cámara disponible o dejar la detección **Automática**. La elección se guarda y se aplica también durante una sesión en curso.
+
+Para ejecutar las pruebas automáticas en macOS:
+
+```sh
+QT_QPA_PLATFORM=offscreen venv/bin/python -m unittest discover -s tests -v
+```
 
 ### Stack Tecnológico (Software)
-* **Lenguaje:** Python 3.10+
-* **Visión Artificial:** OpenCV (Procesamiento de imagen) & MediaPipe (Detección de *landmarks* anatómicos).
+
+* **Lenguaje:** Python 3.12
+* **Visión Artificial:** OpenCV y MediaPipe.
 * **Interfaz Gráfica:** PySide6 (Qt para Python).
-* **Control de Versiones:** Git.
+* **Datos locales:** SQLite.
 
 ---
 
@@ -89,3 +107,14 @@ Este proyecto es desarrollado de forma colaborativa en la **Facultad de Ciencias
 
 ---
 *Facultad de Ciencias de la Computación, BUAP — 2026 *
+
+### Compilar el DMG de macOS
+
+Desde la rama `Apple-Silicon-Version`, en un Mac con Apple Silicon y el entorno `venv` preparado:
+
+```sh
+venv/bin/python -m pip install pyinstaller dmgbuild
+bash packaging/macos/build.sh
+```
+
+El script indica la ubicación del DMG mediante la salida de `hdiutil`. También acepta un directorio de salida como argumento. La aplicación tiene firma ad hoc. La primera apertura de una copia descargada puede requerir autorización en **Privacidad y seguridad**.

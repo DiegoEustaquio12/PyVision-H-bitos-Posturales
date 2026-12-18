@@ -44,12 +44,12 @@ COLOR_DIA_FUTURO = QColor("#9e9e9e")
 BORDE_DIA_FUTURO = QColor("#9e9e9e")
 
 
-def _agrupar_minutos_por_dia(sesiones: list) -> dict[date, int]:
-    """Suma minutos totales de sesión (buena + mala postura) agrupados por día."""
-    totales: dict[date, int] = {}
+def _agrupar_minutos_por_dia(sesiones: list) -> dict[date, float]:
+    """Suma minutos totales de sesión agrupados por día."""
+    totales: dict[date, float] = {}
     for s in sesiones:
         dia = s.fecha_inicio.date()
-        minutos = s.minutos_buena_postura + s.minutos_mala_postura
+        minutos = s.duracion_segundos / 60
         totales[dia] = totales.get(dia, 0) + minutos
     return totales
 
@@ -63,21 +63,23 @@ class HeatmapActividad(QWidget):
         """
         super().__init__(parent)
         self._anio = anio or datetime.now().year
-        self._minutos_por_dia: dict[date, int] = {}
-        self._celdas_rect: dict[QRect, tuple[date, int, bool]] = {}  # rect -> (fecha, minutos, es_futuro)
+        self._minutos_por_dia: dict[date, float] = {}
+        self._celdas_rect: dict[QRect, tuple[date, float, bool]] = {}  # rect -> (fecha, minutos, es_futuro)
 
         self.setMouseTracking(True)
         self.setMinimumHeight(180)
         self.set_sesiones(sesiones or [])
 
-    def set_sesiones(self, sesiones: list) -> None:
+    def set_sesiones(self, sesiones: list, anio: int | None = None) -> None:
+        if anio is not None:
+            self._anio = anio
         self._minutos_por_dia = _agrupar_minutos_por_dia(sesiones)
         self.update()
 
     # ------------------------------------------------------------------
     # Cálculo de niveles de color
     # ------------------------------------------------------------------
-    def _nivel_para_minutos(self, minutos: int, maximo: int) -> int:
+    def _nivel_para_minutos(self, minutos: float, maximo: float) -> int:
         if minutos <= 0 or maximo <= 0:
             return 0
         proporcion = minutos / maximo
@@ -215,7 +217,7 @@ class HeatmapActividad(QWidget):
                 if es_futuro:
                     texto = f"{fecha_es}: aún no llega"
                 elif minutos:
-                    texto = f"{fecha_es}: {minutos} min"
+                    texto = f"{fecha_es}: {minutos:.1f} min" if minutos >= 1 else f"{fecha_es}: {round(minutos * 60)} s"
                 else:
                     texto = f"{fecha_es}: sin sesiones"
                 QToolTip.showText(event.globalPosition().toPoint(), texto, self)

@@ -1,5 +1,5 @@
 """
-Fase 3: Dona de buena vs. mala postura, con QtCharts.
+Fase 3: Dona de buena vs. mala postura.
 
 Muestra el desglose de un día (por defecto, el día más reciente con
 datos disponibles) como una dona con dos segmentos: buena postura y
@@ -11,9 +11,8 @@ No sabe nada de SQLite - solo recibe una lista de ResumenSesion y pinta.
 import sys
 from datetime import date, datetime
 
-from PySide6.QtCharts import QChart, QChartView, QPieSeries
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor, QPainter
+from PySide6.QtCore import Qt, QRectF
+from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (
     QApplication,
     QLabel,
@@ -63,6 +62,28 @@ def _obtener_resumen_dia(sesiones: list, fecha: date | None = None) -> tuple[dat
     return dia_mas_reciente, buena, mala
 
 
+class AnilloPostura(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.fraccion = None
+        self.setMinimumHeight(165)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        lado = min(self.width() - 16, self.height() - 16)
+        if lado <= 0:
+            return
+        rect = QRectF((self.width() - lado) / 2, (self.height() - lado) / 2, lado, lado)
+        ancho = max(8, lado / 18)
+        base = QColor("#3a3d41") if self.fraccion is None else COLOR_MALA
+        painter.setPen(QPen(base, ancho))
+        painter.drawEllipse(rect)
+        if self.fraccion:
+            painter.setPen(QPen(COLOR_BUENA, ancho))
+            painter.drawArc(rect, 90 * 16, -round(self.fraccion * 360 * 16))
+
+
 class DonutPostura(QWidget):
     def __init__(self, sesiones: list | None = None, fecha: date | None = None, parent=None):
         super().__init__(parent)
@@ -81,16 +102,7 @@ class DonutPostura(QWidget):
         stack = QStackedLayout(contenedor_chart)
         stack.setStackingMode(QStackedLayout.StackingMode.StackAll)
 
-        self.chart = QChart()
-        self.chart.legend().setAlignment(Qt.AlignmentFlag.AlignBottom)
-        self.chart.legend().setLabelColor(QColor("white"))
-        self.chart.setBackgroundVisible(False)
-        self.chart.setMargins(self.chart.margins().__class__(0, 45, 0, 0))
-        self.chart.layout().setContentsMargins(0, 0, 0, 0)
-
-        self.chart_view = QChartView(self.chart)
-        self.chart_view.setRenderHint(QPainter.RenderHint.Antialiasing)
-        self.chart_view.setStyleSheet("background: transparent;")
+        self.chart_view = AnilloPostura()
 
         overlay = QWidget()
         overlay.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
@@ -118,6 +130,13 @@ class DonutPostura(QWidget):
         stack.addWidget(overlay)
 
         layout_principal.addWidget(contenedor_chart, stretch=1)
+        leyenda = QLabel(
+            '<span style="color:#4caf50">●</span> Buena postura &nbsp; '
+            '<span style="color:#ef5350">●</span> Mala postura'
+        )
+        leyenda.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        leyenda.setWordWrap(True)
+        layout_principal.addWidget(leyenda)
 
         self.set_sesiones(sesiones or [])
 
@@ -129,9 +148,9 @@ class DonutPostura(QWidget):
         self._actualizar_chart(dia_usado, minutos_buena, minutos_mala)
 
     def _actualizar_chart(self, dia: date | None, minutos_buena: int, minutos_mala: int) -> None:
-        self.chart.removeAllSeries()
-
         total = minutos_buena + minutos_mala
+        self.chart_view.fraccion = minutos_buena / total if total else None
+        self.chart_view.update()
 
         if dia is None or total == 0:
             self.titulo_label.setText("Postura - sin datos")
@@ -141,23 +160,6 @@ class DonutPostura(QWidget):
 
         fecha_es = f"{dia.day} {MESES_ES[dia.month - 1]} {dia.year}"
         self.titulo_label.setText(f"Postura - {fecha_es}")
-
-        serie = QPieSeries()
-        serie.setHoleSize(0.8)
-        serie.setPieSize(9)
-
-        slice_buena = serie.append("Buena postura", minutos_buena)
-        slice_mala = serie.append("Mala postura", minutos_mala)
-
-        slice_buena.setBrush(COLOR_BUENA)
-        slice_mala.setBrush(COLOR_MALA)
-        slice_buena.setPen(Qt.PenStyle.NoPen)
-        slice_mala.setPen(Qt.PenStyle.NoPen)
-
-        slice_buena.setLabelVisible(False)
-        slice_mala.setLabelVisible(False)
-
-        self.chart.addSeries(serie)
 
         porcentaje_buena = round((minutos_buena / total) * 100)
         self.pct_label.setText(f"{porcentaje_buena}%")

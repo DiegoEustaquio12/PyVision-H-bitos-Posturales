@@ -19,4 +19,17 @@ class WidConsejos(QWidget):
 
         layout.addWidget(etiqueta)
 
+        for consejo in (
+            "Coloca la cámara frente a ti y deja visibles los hombros y el torso.",
+            "Procura tener luz frontal para que la cámara pueda seguir tus movimientos.",
+            "Usa los descansos del temporizador para cambiar de posición y alejarte de la pantalla.",
+            "Si prefieres trabajar sin cámara o sin avisos sonoros, puedes desactivarlos en Configuración.",
+        ):
+            indicacion = QLabel(consejo)
+            indicacion.setWordWrap(True)
+            layout.addWidget(indicacion)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(16)
+        layout.addStretch()
+
         consejoslayout.addWidget(frameConsejos)

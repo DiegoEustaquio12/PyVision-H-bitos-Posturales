@@ -1,6 +1,6 @@
 """
 Fase 4: Línea de tendencia de % de buena postura en los últimos 14 días,
-con QtCharts.
+con QPainter.
 
 Decisión de diseño: los días SIN sesión registrada no se rellenan con
 un valor inventado (ni 0%, ni el valor del día anterior). La línea se
@@ -13,8 +13,7 @@ No sabe nada de SQLite - solo recibe una lista de ResumenSesion y pinta.
 import sys
 from datetime import date, datetime, timedelta
 
-from PySide6.QtCharts import QBarCategoryAxis, QChart, QChartView, QLineSeries, QScatterSeries, QValueAxis
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QPointF, QRectF
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QApplication, QLabel, QVBoxLayout, QWidget
 
@@ -52,6 +51,55 @@ def _porcentaje_por_dia(sesiones: list, dias: int = 14) -> list[tuple[date, int 
     return resultado
 
 
+class GraficaTendencia(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.datos = []
+        self.setMinimumHeight(165)
+
+    def paintEvent(self, event):
+        if not self.datos:
+            return
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        rect = QRectF(self.rect()).adjusted(48, 12, -12, -27)
+        if rect.width() <= 0 or rect.height() <= 0:
+            return
+
+        fuente = painter.font()
+        fuente.setPointSize(9)
+        painter.setFont(fuente)
+
+        for porcentaje in range(0, 101, 20):
+            y = rect.bottom() - rect.height() * porcentaje / 100
+            painter.setPen(QColor("#484c51"))
+            painter.drawLine(QPointF(rect.left(), y), QPointF(rect.right(), y))
+            painter.setPen(QColor("#eeeeee"))
+            painter.drawText(QRectF(0, y - 9, 42, 18), Qt.AlignRight | Qt.AlignVCenter, f"{porcentaje}%")
+
+        puntos = []
+        paso = rect.width() / len(self.datos)
+        mostrar_cada = max(1, int(22 / paso + 0.99))
+        for indice, (dia, porcentaje) in enumerate(self.datos):
+            x = rect.left() + (indice + 0.5) * paso
+            if indice % mostrar_cada == 0:
+                painter.drawText(QRectF(x - 11, rect.bottom() + 4, 22, 18), Qt.AlignCenter, str(dia.day))
+            puntos.append(None if porcentaje is None else QPointF(x, rect.bottom() - rect.height() * porcentaje / 100))
+
+        # --- Construir segmentos de línea, cortando en los huecos (días sin dato) ---
+        painter.setPen(QPen(COLOR_LINEA, 2.5))
+        for anterior, actual in zip(puntos, puntos[1:]):
+            if anterior is not None and actual is not None:
+                painter.drawLine(anterior, actual)
+
+        # --- Puntos sólidos marcando días con dato real ---
+        painter.setPen(QPen(QColor("#ffffff"), 1))
+        painter.setBrush(COLOR_LINEA)
+        for punto in puntos:
+            if punto is not None:
+                painter.drawEllipse(punto, 3.5, 3.5)
+
+
 class TendenciaWidget(QWidget):
     def __init__(self, sesiones: list | None = None, dias: int = 14, parent=None):
         super().__init__(parent)
@@ -65,13 +113,7 @@ class TendenciaWidget(QWidget):
         #self.titulo_label.setStyleSheet("font-size: 14px; font-weight: 600; color: #333;")
         layout.addWidget(self.titulo_label)
 
-        self.chart = QChart()
-        self.chart.legend().setVisible(False)
-        self.chart.setBackgroundVisible(False)
-
-        self.chart_view = QChartView(self.chart)
-        self.chart_view.setRenderHint(QPainter.RenderHint.Antialiasing)
-        self.chart_view.setStyleSheet("background: transparent;")
+        self.chart_view = GraficaTendencia()
         layout.addWidget(self.chart_view, stretch=1)
 
         self.set_sesiones(sesiones or [])
@@ -81,9 +123,8 @@ class TendenciaWidget(QWidget):
         self._actualizar_chart(datos)
 
     def _actualizar_chart(self, datos: list[tuple[date, int | None]]) -> None:
-        self.chart.removeAllSeries()
-        for axis in self.chart.axes():
-            self.chart.removeAxis(axis)
+        self.chart_view.datos = datos if any(pct is not None for _, pct in datos) else []
+        self.chart_view.update()
 
         valores_reales = [pct for _, pct in datos if pct is not None]
         if not valores_reales:
@@ -95,65 +136,6 @@ class TendenciaWidget(QWidget):
         fecha_fin, _ = datos[-1]
         rango_es = f"{fecha_inicio.day} {MESES_ES[fecha_inicio.month - 1]} - {fecha_fin.day} {MESES_ES[fecha_fin.month - 1]}"
         self.titulo_label.setText(f"Tendencia de postura ({rango_es}) · Promedio: {promedio}%")
-
-        categorias = [str(d.day) for d, _ in datos]
-
-        eje_x = QBarCategoryAxis()
-        eje_x.append(categorias)
-        eje_x.setLabelsFont(self._fuente_pequena())
-        eje_x.setLabelsColor(QColor("white"))
-
-        eje_y = QValueAxis()
-        eje_y.setRange(0, 100)
-        eje_y.setLabelFormat("%d%%")
-        eje_y.setTickCount(6)
-        eje_y.setLabelsFont(self._fuente_pequena())
-        eje_y.setLabelsColor(QColor("white"))
-
-        self.chart.addAxis(eje_x, Qt.AlignmentFlag.AlignBottom)
-        self.chart.addAxis(eje_y, Qt.AlignmentFlag.AlignLeft)
-
-        # --- Construir segmentos de línea, cortando en los huecos (días sin dato) ---
-        pluma = QPen(COLOR_LINEA)
-        pluma.setWidth(3)
-
-        segmento_actual = QLineSeries()
-        segmentos = []
-        for i, (_, pct) in enumerate(datos):
-            if pct is None:
-                if segmento_actual.count() > 0:
-                    segmentos.append(segmento_actual)
-                    segmento_actual = QLineSeries()
-                continue
-            segmento_actual.append(i, pct)
-        if segmento_actual.count() > 0:
-            segmentos.append(segmento_actual)
-
-        for seg in segmentos:
-            seg.setPen(pluma)
-            self.chart.addSeries(seg)
-            seg.attachAxis(eje_x)
-            seg.attachAxis(eje_y)
-
-        # --- Puntos sólidos marcando días con dato real ---
-        marcadores = QScatterSeries()
-        marcadores.setMarkerSize(9)
-        marcadores.setColor(COLOR_LINEA)
-        marcadores.setBorderColor(QColor("#ffffff"))
-        for i, (_, pct) in enumerate(datos):
-            if pct is not None:
-                marcadores.append(i, pct)
-
-        self.chart.addSeries(marcadores)
-        marcadores.attachAxis(eje_x)
-        marcadores.attachAxis(eje_y)
-
-    @staticmethod
-    def _fuente_pequena():
-        from PySide6.QtGui import QFont
-        f = QFont()
-        f.setPointSize(8)
-        return f
 
 
 def main():

@@ -39,6 +39,8 @@ class dialogoNuevaTarea(QDialog):
         lblNombre = QLabel("Nombre de la tarea")
 
         self.inputTexto = QLineEdit()
+        self.inputTexto.setMaxLength(160)
+        self.inputTexto.returnPressed.connect(self._on_aceptar)
         self.inputTexto.setPlaceholderText(
             "Tarea / Asignacion / Pendiente"
         )
@@ -61,10 +63,7 @@ class dialogoNuevaTarea(QDialog):
             self.texto_resultado = texto
             self.accept()
         else:
-            self.texto_resultado = None
-            self.reject()
-
-        print("Nueva tarea:", texto)
+            self.inputTexto.setFocus()
 
 #app = QApplication(sys.argv)
 #dialogo = dialogoNuevaTarea()
