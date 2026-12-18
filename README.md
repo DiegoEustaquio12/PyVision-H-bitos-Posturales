@@ -18,7 +18,21 @@
 2. Sigue el asistente y pulsa **Continuar** e **Instalar**.
 3. Abre **PyVision** desde Aplicaciones y concede permiso de cámara si deseas usar el monitoreo.
 
-**Importante:** la app tiene firma ad hoc y el instalador no está notarizado por Apple. Si macOS bloquea la apertura, revisa el aviso en **Configuración del Sistema → Privacidad y seguridad → Abrir igualmente**. Autorízalo únicamente si confías en el archivo.
+### Dar permiso al instalador si macOS lo bloquea
+
+El instalador no está notarizado por Apple. Si confías en el archivo descargado del release oficial:
+
+1. Abre el archivo `.pkg` una vez y cierra el aviso de bloqueo con **OK** o **Cancelar**, según tu versión de macOS.
+2. Abre **Configuración del Sistema → Privacidad y seguridad**.
+3. Baja hasta **Seguridad** y pulsa **Abrir igualmente** junto al aviso del instalador.
+4. Confirma **Abrir** e introduce la contraseña de tu Mac o usa Touch ID si se solicita.
+5. Sigue el asistente y pulsa **Continuar → Instalar**. Autoriza la instalación si macOS lo pide.
+
+Si no aparece **Abrir igualmente**, intenta abrir el `.pkg` de nuevo y vuelve a esa sección. Si tu Mac está administrado, consulta al administrador.
+
+Al abrir PyVision por primera vez, macOS puede pedir otra autorización en **Privacidad y seguridad**. El permiso de cámara se concede por separado cuando la aplicación lo solicita.
+
+Consulta la [guía de Apple](https://support.apple.com/es-mx/102445) para más información.
 
 También está disponible la [imagen .dmg](https://github.com/DiegoEustaquio12/PyVision-H-bitos-Posturales/releases/download/v0.1.0-macos-arm64/PyVision-0.1.0-macos-arm64.dmg).
 
