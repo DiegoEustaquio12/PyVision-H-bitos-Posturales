@@ -113,7 +113,7 @@ Este proyecto es desarrollado de forma colaborativa en la **Facultad de Ciencias
 Desde la rama `Apple-Silicon-Version`, en un Mac con Apple Silicon y el entorno `venv` preparado:
 
 ```sh
-venv/bin/python -m pip install pyinstaller dmgbuild
+uv pip install --python venv/bin/python pyinstaller==6.22.3 dmgbuild==2.0.0
 bash packaging/macos/build.sh
 ```
 
