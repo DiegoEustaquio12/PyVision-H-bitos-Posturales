@@ -69,27 +69,11 @@ PyVision está directamente vinculado con el **ODS 3: Salud y Bienestar** de la 
 
 [Descargar e instalar PyVision desde el release](https://github.com/DiegoEustaquio12/PyVision-H-bitos-Posturales/releases/tag/v0.1.2-pkg#descargar-e-instalar)
 
-La configuración de esta rama usa **Apple Silicon, macOS 14 o posterior y Python 3.12**.
-
-Para probar una copia con el entorno `venv` listo, abre **Probar PyVision.command** o ejecuta `venv/bin/python main.py` desde la carpeta del proyecto.
-
-Para preparar otra copia desde Terminal:
-
-```sh
-python3.12 -m venv venv
-venv/bin/python -m pip install -r requirements.txt
-venv/bin/python main.py
-```
+El instalador requiere **Apple Silicon y macOS 14 o posterior**.
 
 Al iniciar una sesión, macOS puede pedir permiso para la cámara. Puedes iniciar una sesión sin tareas y desactivar la cámara desde Configuración. Los ajustes, objetivos, tareas e historial se guardan en `~/Library/Application Support/PyVision/pyvision.sqlite3`. El historial contiene métricas, sin grabaciones de video.
 
 En **Configuración → Cámara** puedes elegir una cámara disponible o dejar la detección **Automática**. La elección se guarda y se aplica también durante una sesión en curso.
-
-Para ejecutar las pruebas automáticas en macOS:
-
-```sh
-QT_QPA_PLATFORM=offscreen venv/bin/python -m unittest discover -s tests -v
-```
 
 ### Stack Tecnológico (Software)
 
@@ -114,12 +98,7 @@ Este proyecto es desarrollado de forma colaborativa en la **Facultad de Ciencias
 
 ### Compilar el DMG de macOS
 
-Desde la rama `Apple-Silicon-Version`, en un Mac con Apple Silicon y el entorno `venv` preparado:
-
-```sh
-uv pip install --python venv/bin/python pyinstaller==6.22.3 dmgbuild==2.0.0
-bash packaging/macos/build.sh
-```
+El script [`packaging/macos/build.sh`](packaging/macos/build.sh) contiene el proceso de compilación.
 
 El script indica la ubicación del DMG mediante la salida de `hdiutil`. También acepta un directorio de salida como argumento. La aplicación tiene firma ad hoc. La primera apertura de una copia descargada puede requerir autorización en **Privacidad y seguridad**.
 
