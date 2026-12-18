@@ -34,7 +34,7 @@ Al abrir PyVision por primera vez, macOS puede pedir otra autorización en **Pri
 
 Consulta la [guía de Apple](https://support.apple.com/es-mx/102445) para más información.
 
-También está disponible la [imagen .dmg](https://github.com/DiegoEustaquio12/PyVision-H-bitos-Posturales/releases/download/v0.1.1-macos-arm64/PyVision-0.1.1-macos-arm64.dmg).
+También está disponible la [imagen .dmg](https://github.com/DiegoEustaquio12/PyVision-H-bitos-Posturales/releases/download/v0.1.1-pkg/PyVision-0.1.1-macos-arm64.dmg).
 
 ---
 
