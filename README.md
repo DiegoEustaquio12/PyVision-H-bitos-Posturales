@@ -70,6 +70,12 @@ PyVision está directamente vinculado con el **ODS 3: Salud y Bienestar** de la 
 * **Almacenamiento:** 10 GB de espacio libre.
 * **Cámara:** Webcam estándar con resolución mínima de 720p.
 
+### Prueba en macOS
+
+El instalador requiere **Apple Silicon y macOS 14 o posterior**.
+
+[Descargar e instalar PyVision desde el release](https://github.com/DiegoEustaquio12/PyVision-H-bitos-Posturales/releases/tag/v0.1.2-pkg#descargar-e-instalar)
+
 ### Stack Tecnológico (Software)
 * **Lenguaje:** Python 3.10+
 * **Visión Artificial:** OpenCV (Procesamiento de imagen) & MediaPipe (Detección de *landmarks* anatómicos).
