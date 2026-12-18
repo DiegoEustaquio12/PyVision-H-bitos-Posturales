@@ -12,7 +12,7 @@
 
 **Mac con Apple Silicon (M1 o posterior), macOS 14 o superior.**
 
-[⬇️ Descargar instalador .pkg](https://github.com/DiegoEustaquio12/PyVision-H-bitos-Posturales/releases/download/v0.1.1-pkg/PyVision-0.1.1-macos-arm64.pkg) · [Ver versión del instalador](https://github.com/DiegoEustaquio12/PyVision-H-bitos-Posturales/releases/tag/v0.1.1-pkg)
+[⬇️ Descargar instalador .pkg](https://github.com/DiegoEustaquio12/PyVision-H-bitos-Posturales/releases/download/v0.1.2-pkg/PyVision-0.1.2-macos-arm64.pkg) · [Ver versión del instalador](https://github.com/DiegoEustaquio12/PyVision-H-bitos-Posturales/releases/tag/v0.1.2-pkg)
 
 1. Descarga el archivo `.pkg` y ábrelo.
 2. Sigue el asistente y pulsa **Continuar** e **Instalar**.

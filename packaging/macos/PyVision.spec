@@ -19,7 +19,7 @@ exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="PyVision", console=Fa
 coll = COLLECT(exe, a.binaries, a.datas, name="PyVision")
 app = BUNDLE(
     coll, name="PyVision.app", icon=str(Path(DISTPATH).parent / "PyVision.icns"),
-    bundle_identifier="org.pyvision.solutions", version="0.1.1",
+    bundle_identifier="org.pyvision.solutions", version="0.1.2",
     info_plist={
         "CFBundleDisplayName": "PyVision",
         "LSMinimumSystemVersion": "14.0",

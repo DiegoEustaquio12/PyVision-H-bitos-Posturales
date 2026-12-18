@@ -876,8 +876,8 @@ QScrollArea > QWidget > QWidget {
         self.botonCamara.setText("Apagar cámara" if self._usar_camara else "Prender cámara")
 
     def _alternar_camara(self):
-        self.historial.guardar_preferencia("camara", not self._usar_camara)
         activada = not self._usar_camara
+        self.historial.guardar_preferencia("camara", activada)
         self.configurar_camara(activada)
         if activada and not self._debe_usar_camara():
             self.permiso_camara.solicitar()
@@ -887,8 +887,8 @@ QScrollArea > QWidget > QWidget {
         if sys.platform == "darwin" and self.permiso_camara.denegado():
             QDesktopServices.openUrl(QUrl("x-apple.systempreferences:com.apple.preference.security?Privacy_Camera"))
             self.estatusTxt.setText("Autoriza la cámara en Ajustes y vuelve a intentar")
-        else:
-            self.actualizar_estado_vision()
+        elif self._usar_camara:
+            self.activar_vision()
 
     def configurar_camara(self, activada): #boton prendido/apagado MODULO VISION
         self._usar_camara = activada
