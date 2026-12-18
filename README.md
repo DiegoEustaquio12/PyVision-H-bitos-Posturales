@@ -118,3 +118,13 @@ bash packaging/macos/build.sh
 ```
 
 El script indica la ubicación del DMG mediante la salida de `hdiutil`. También acepta un directorio de salida como argumento. La aplicación tiene firma ad hoc. La primera apertura de una copia descargada puede requerir autorización en **Privacidad y seguridad**.
+
+### Instalador de macOS (.pkg)
+
+Para generar el asistente a partir de una aplicación ya compilada con `packaging/macos/build.sh`, ejecuta:
+
+```bash
+packaging/macos/build-pkg.sh /ruta/a/PyVision.app
+```
+
+El script genera un paquete con bienvenida y logo que instala en Aplicaciones. La app conserva su firma ad hoc. El paquete carece de firma Developer ID y de notarización, por lo que macOS puede bloquear su apertura. Para distribuir sin ese bloqueo se requieren certificados Developer ID y notarización.
