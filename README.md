@@ -8,6 +8,22 @@
 
 ---
 
+## Descargar PyVision para macOS
+
+**Mac con Apple Silicon (M1 o posterior), macOS 14 o superior.**
+
+[⬇️ Descargar instalador .pkg](https://github.com/DiegoEustaquio12/PyVision-H-bitos-Posturales/releases/download/v0.1.0-pkg/PyVision-0.1.0-macos-arm64.pkg) · [Ver versión del instalador](https://github.com/DiegoEustaquio12/PyVision-H-bitos-Posturales/releases/tag/v0.1.0-pkg)
+
+1. Descarga el archivo `.pkg` y ábrelo.
+2. Sigue el asistente y pulsa **Continuar** e **Instalar**.
+3. Abre **PyVision** desde Aplicaciones y concede permiso de cámara si deseas usar el monitoreo.
+
+**Importante:** la app tiene firma ad hoc y el instalador no está notarizado por Apple. Si macOS bloquea la apertura, revisa el aviso en **Configuración del Sistema → Privacidad y seguridad → Abrir igualmente**. Autorízalo únicamente si confías en el archivo.
+
+También está disponible la [imagen .dmg](https://github.com/DiegoEustaquio12/PyVision-H-bitos-Posturales/releases/download/v0.1.0-macos-arm64/PyVision-0.1.0-macos-arm64.dmg).
+
+---
+
 ## 📌 Resumen del Proyecto
 
 **PyVision** es un sistema de software no invasivo diseñado para combatir los riesgos ergonómicos derivados de las largas jornadas frente al ordenador (habitualmente entre 8 y 10 horas diarias). Mediante el uso de una cámara web estándar y técnicas avanzadas de **visión por computadora**, PyVision analiza la alineación corporal del usuario en tiempo real. 
