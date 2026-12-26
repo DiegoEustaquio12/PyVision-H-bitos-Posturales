@@ -1,3 +1,4 @@
+from pathlib import Path
 import sys
 from PySide6.QtWidgets import (
     QApplication, QWidget, QVBoxLayout,
@@ -6,9 +7,12 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
 
-from visionWorker1 import VisionWorker
-import visonAdapter
-import time
+_ROOT_DIR = Path(__file__).resolve().parents[2]
+if str(_ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(_ROOT_DIR))
+
+from IU.GUI.visionWorker1 import VisionWorker
+from IU.GUI import visonAdapter
 
 
 class Ventana(QWidget):

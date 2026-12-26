@@ -1,6 +1,12 @@
+from pathlib import Path
+import sys
 from PySide6.QtCore import QThread, Signal
 from PySide6.QtGui import QImage
 import cv2
+
+_ROOT_DIR = Path(__file__).resolve().parents[2]
+if str(_ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(_ROOT_DIR))
 
 from IU.GUI import visonAdapter
 
