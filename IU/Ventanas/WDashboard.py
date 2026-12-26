@@ -1,3 +1,4 @@
+from pathlib import Path
 from PySide6.QtCore import Qt, QSize, QUrl
 from PySide6.QtGui import QAction, QIcon, QPixmap, QColor
 from PySide6.QtWidgets import QWidget, QFrame, QVBoxLayout, QHBoxLayout, QLabel, QScrollArea, QPushButton, QMenu, \
@@ -22,6 +23,8 @@ from enum import Enum, auto
 
 from dataclasses import dataclass, field
 from datetime import datetime
+
+PICTURES_DIR = Path(__file__).resolve().parents[1] / "pictures"
 
 
 
@@ -188,7 +191,7 @@ class WidDashboard(QWidget):
 
 
 
-        icon1 = QSvgWidget("pictures/posturaBuena.svg")
+        icon1 = QSvgWidget(str(PICTURES_DIR / "posturaBuena.svg"))
         icon1.setFixedSize(22,22)
 
         postureGoodTxt1 = QLabel()
@@ -217,7 +220,7 @@ class WidDashboard(QWidget):
         layoutIconString2.setSpacing(6)
 
 
-        icon2 = QSvgWidget("pictures/posturaMala.svg")
+        icon2 = QSvgWidget(str(PICTURES_DIR / "posturaMala.svg"))
         icon2.setFixedSize(22,22)
 
         postureBadTxt1 = QLabel()
@@ -245,8 +248,8 @@ class WidDashboard(QWidget):
 
         frameRacha.setStyleSheet('''
                 QFrame{
-                background-color: #black;
-                border: None;
+                background-color: black;
+                border: none;
                 border-radius:16px;
                 }
                 ''')
@@ -257,7 +260,7 @@ class WidDashboard(QWidget):
         frameRacha.setGraphicsEffect(shadowR)
         frameRacha.graphicsEffect()
 
-        icon3 = QSvgWidget("pictures/rachaIcon.svg")
+        icon3 = QSvgWidget(str(PICTURES_DIR / "rachaIcon.svg"))
         icon3.setFixedSize(22, 22)
 
         rachaTxt = QLabel()
@@ -285,8 +288,8 @@ class WidDashboard(QWidget):
 
         frameRecord.setStyleSheet('''
                         QFrame{
-                        background-color: #black;
-                        border: None;
+                        background-color: black;
+                        border: none;
                         border-radius:16px;
                         }
                         ''')
@@ -297,7 +300,7 @@ class WidDashboard(QWidget):
         frameRecord.setGraphicsEffect(shadowRec)
         frameRecord.graphicsEffect()
 
-        icon4 = QSvgWidget("pictures/trophy.svg")
+        icon4 = QSvgWidget(str(PICTURES_DIR / "trophy.svg"))
         icon4.setFixedSize(22, 22)
 
         recordTxt = QLabel()
@@ -313,7 +316,7 @@ class WidDashboard(QWidget):
 
         self.botonPrueba = QPushButton("Iniciar Seccion")
         self.botonPrueba.clicked.connect(self.on_start_clicked)
-        self.setStyleSheet(botonSecion)
+        self.botonPrueba.setStyleSheet(botonSecion)
 
 
 
@@ -371,7 +374,7 @@ class WidDashboard(QWidget):
         self.labelCamara.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.labelCamara.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.labelCamara.setMinimumSize(1, 1)  # evita que colapse a 0
-        self.labelCamara.setPixmap(QPixmap("pictures/placeholder.png").scaled(440, 440,
+        self.labelCamara.setPixmap(QPixmap(str(PICTURES_DIR / "placeholder.png")).scaled(440, 440,
                                                                     Qt.AspectRatioMode.KeepAspectRatio,
                                                                     Qt.TransformationMode.SmoothTransformation))
         self.labelCamara.setStyleSheet("""
@@ -520,14 +523,14 @@ QScrollArea > QWidget > QWidget {
         self.modoTrabajo= True
 
         self.buttonStart = QPushButton()
-        self.buttonStart.setIcon(QIcon("pictures/play.svg"))
+        self.buttonStart.setIcon(QIcon(str(PICTURES_DIR / "play.svg")))
         self.buttonStart.setIconSize(QSize(21, 21))
         self.buttonStart.setStyleSheet(botonSecion)
         #self.buttonStart.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
         self.buttonStart.clicked.connect(self.accionBotonPomodoro)
 
         self.buttonRefresh = QPushButton()
-        self.buttonRefresh.setIcon(QIcon("pictures/refresh.svg"))
+        self.buttonRefresh.setIcon(QIcon(str(PICTURES_DIR / "refresh.svg")))
         self.buttonRefresh.setIconSize(QSize(21, 21))
         self.buttonRefresh.setStyleSheet(botonSecion)
         #self.buttonRefresh.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
@@ -545,7 +548,7 @@ QScrollArea > QWidget > QWidget {
 
 
         self.buttonMode = QPushButton(self)
-        self.buttonMode.setIcon(QIcon("pictures/menu.svg"))
+        self.buttonMode.setIcon(QIcon(str(PICTURES_DIR / "menu.svg")))
         self.buttonMode.setIconSize(QSize(19, 19))
         self.buttonMode.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
         self.buttonMode.setStyleSheet('''
@@ -590,8 +593,8 @@ QScrollArea > QWidget > QWidget {
         self.listaSets.append(self.accionEnfoque)
         self.listaSets.append(self.accionAgregar)
 
-        self.accionPomodoro.triggered.connect(lambda :self.selectorTiempo("Recomendacion 1", 50, 25))
-        self.accionEnfoque.triggered.connect(lambda : self.selectorTiempo("Recomendacion 2", 40, 20))
+        self.accionPomodoro.triggered.connect(lambda: self.selectorTiempo("Recomendacion 1", 50 * 60, 25 * 60))
+        self.accionEnfoque.triggered.connect(lambda: self.selectorTiempo("Recomendacion 2", 40 * 60, 20 * 60))
         self.accionAgregar.triggered.connect(self.agregarSetTiempos)
 
 
@@ -612,9 +615,6 @@ QScrollArea > QWidget > QWidget {
         }
         """)
         self.buttonMode.setMenu(self.selecMenu)
-        self.buttonMode.show()
-
-        self.ShowTimeWork = QFrame(self)
 
 
 
@@ -640,30 +640,30 @@ QScrollArea > QWidget > QWidget {
         self._camara_activa = False
 
     def txtPomodoro(self):
-        self.progressTime.set_tiempos(30,15)
+        self.progressTime.set_tiempos(30 * 60, 15 * 60)
         self.modoTxt.setText("Pomodoro Mode")
-        self.buttonStart.setIcon(QIcon("pictures/play.svg"))
+        self.buttonStart.setIcon(QIcon(str(PICTURES_DIR / "play.svg")))
         self.buttonStart.setIconSize(QSize(21, 21))
         self.buttonRefresh.setEnabled(True)
 
     def txtEnfoque(self):
-        self.progressTime.set_tiempos(20, 15)
+        self.progressTime.set_tiempos(20 * 60, 15 * 60)
         self.modoTxt.setText("Enfoque Mode")
-        self.buttonStart.setIcon(QIcon("pictures/play.svg"))
+        self.buttonStart.setIcon(QIcon(str(PICTURES_DIR / "play.svg")))
         self.buttonStart.setIconSize(QSize(21, 21))
         self.buttonRefresh.setEnabled(True)
 
     def txtPredeterminado(self):
-        self.progressTime.set_tiempos(15, 10)
+        self.progressTime.set_tiempos(15 * 60, 10 * 60)
         self.modoTxt.setText("Predeterminado Mode")
-        self.buttonStart.setIcon(QIcon("pictures/play.svg"))
+        self.buttonStart.setIcon(QIcon(str(PICTURES_DIR / "play.svg")))
         self.buttonStart.setIconSize(QSize(21, 21))
         self.buttonRefresh.setEnabled(True)
 
     def selectorTiempo(self, etiqueta : str,  minTrabajo : int, minDescanso : int):
         self.progressTime.set_tiempos(minTrabajo, minDescanso)
         self.modoTxt.setText(etiqueta)
-        self.buttonStart.setIcon(QIcon("pictures/play.svg"))
+        self.buttonStart.setIcon(QIcon(str(PICTURES_DIR / "play.svg")))
         self.buttonStart.setIconSize(QSize(21, 21))
         self.buttonRefresh.setEnabled(True)
 
@@ -702,7 +702,9 @@ QScrollArea > QWidget > QWidget {
             newSet = QAction(nombreset, self)
             self.selecMenu.insertAction(self.separador, newSet)
 
-            newSet.triggered.connect(lambda: self.selectorTiempo(dialogoNuevoTiempos.nombreSet, segTrabajo, segDescanso))
+            newSet.triggered.connect(
+                lambda checked=False, n=nombreset, t=segTrabajo, d=segDescanso: self.selectorTiempo(n, t, d)
+            )
 
             self.listaSets.append(newSet)
             for i in self.listaSets:
@@ -797,7 +799,7 @@ QScrollArea > QWidget > QWidget {
     def _iniciar_temporizador(self):
         self.progressTime.iniciar()
         self.buttonRefresh.setEnabled(False)
-        self.buttonStart.setIcon(QIcon("pictures/stop.svg"))
+        self.buttonStart.setIcon(QIcon(str(PICTURES_DIR / "stop.svg")))
         self.buttonStart.setIconSize(QSize(21, 21))
         self.timerPausado = False
         self.actualizar_estado_vision()
@@ -805,7 +807,7 @@ QScrollArea > QWidget > QWidget {
     def _pausar_temporizador(self):
         self.progressTime.pausar()
         self.buttonRefresh.setEnabled(True)
-        self.buttonStart.setIcon(QIcon("pictures/play.svg"))
+        self.buttonStart.setIcon(QIcon(str(PICTURES_DIR / "play.svg")))
         self.buttonStart.setIconSize(QSize(21, 21))
         self.timerPausado = True
         self.actualizar_estado_vision()
@@ -887,7 +889,7 @@ QScrollArea > QWidget > QWidget {
 
 
     def mostrar_placeholder_camera(self):
-        self.labelCamara.setPixmap(QPixmap("pictures/placeholder.png").scaled(440, 440,
+        self.labelCamara.setPixmap(QPixmap(str(PICTURES_DIR / "placeholder.png")).scaled(440, 440,
                                                                               Qt.AspectRatioMode.KeepAspectRatio,
                                                                               Qt.TransformationMode.SmoothTransformation))
         self.estatusTxt.setText("Esperando...")
@@ -929,7 +931,7 @@ QScrollArea > QWidget > QWidget {
     def on_start_clicked(self):
         pendientes = self.obtener_tareas_pendientes()
         dialogo = dialogSelectTask(pendientes, parent=self)
-        if dialogo.exec_() != QDialog.Accepted:
+        if dialogo.exec() != QDialog.Accepted:
             print("seccion cancelada")
             return
 

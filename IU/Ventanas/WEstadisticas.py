@@ -47,7 +47,7 @@ class WidEstadisticas(QWidget):
         fila_inferior.setSpacing(20)
 
         self.dona_placeholder = DonutPostura(sesiones_prueba)
-        self.setObjectName("Widgets")
+        self.dona_placeholder.setObjectName("Widgets")
         self._contador_postura = None
         self._timer_dona = QTimer(self)
         self._timer_dona.setInterval(1000)  # se actualiza cada segundo
@@ -61,8 +61,6 @@ class WidEstadisticas(QWidget):
         fila_inferior.addWidget(self.linea_placeholder, 65)
 
         layout_principal.addLayout(fila_inferior, stretch=55)
-
-        self.setLayout(layout_principal)
 
     def set_contador_postura(self, contador):
         self._contador_postura = contador

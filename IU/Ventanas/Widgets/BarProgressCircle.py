@@ -1,8 +1,11 @@
+from pathlib import Path
 from PySide6.QtCore import Qt, QRectF, QTimer, Signal, QUrl
 from PySide6.QtGui import QPainter, QPen, QColor, QFont
 from PySide6.QtWidgets import QWidget, QApplication, QVBoxLayout
 import sys
 from PySide6.QtMultimedia import QSoundEffect
+
+SOUNDS_DIR = Path(__file__).resolve().parents[2] / "sounds"
 
 
 class WidgetCirculo(QWidget):
@@ -27,8 +30,8 @@ class WidgetCirculo(QWidget):
         #self.timer.start()
 
 
-        self.sonidos_alerta =QSoundEffect()
-        self.sonidos_alerta.setSource(QUrl.fromLocalFile("sounds/alarmaPomodoro.wav"))
+        self.sonidos_alerta = QSoundEffect()
+        self.sonidos_alerta.setSource(QUrl.fromLocalFile(str(SOUNDS_DIR / "alarmaPomodoro.wav")))
         self.sonidos_alerta.setVolume(0.5)
 
         self.yaSonoAlerta = False

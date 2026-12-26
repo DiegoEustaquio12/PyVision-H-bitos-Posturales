@@ -1,71 +1,55 @@
-from PySide6.QtGui import QImage
-
 estilo1 = '''
     #main {
-    background: #14181C;
+        background: #14181C;
     }
 
     QFrame {
-    
-    background-color: #26282E;
-    border: 1.4px solid #3A3D41;
-    border-radius: 15px;
+        background-color: #26282E;
+        border: 1.4px solid #3A3D41;
+        border-radius: 15px;
+    }
 
-    }    
-    
     #Sidebar {
-    background-color: #17181C;
-    border: 1px solid #171812;
-    border-radius: 15px;
-    
+        background-color: #17181C;
+        border: 1px solid #171812;
+        border-radius: 15px;
     }
-    
+
     #pila {
-    
-    background-color: transparent;
-    border: transparent;
-    
+        background-color: transparent;
+        border: transparent;
     }
-    
+
     #frameInterno {
-    background-color: #2E3138;
-    border-radius: 35px;
-    }    
-    
-
-  
+        background-color: #2E3138;
+        border-radius: 35px;
+    }
 '''
-imagenes = '''
 
+imagenes = '''
     QLabel {
-    background-color: #202123;
-    border: transparent;
-    };
-    
+        background-color: #202123;
+        border: transparent;
+    }
 '''
 
 buttonSide = '''
-
     QPushButton {
-    font-family: Inter;
-    background-color: #2B2D31;
-    border-radius: 10px;
-    background-color: none; 
-    border: none;
-    font-size: 17px;
-    text-align: left;
-    padding: 9px;
-    font-bold: 0px;
-    
-    }
-    
-    QPushButton:hover {
-    background-color: #2B2D31;
-    font-bold: 10px;
-    font-size: 20px;
-   
+        font-family: Inter;
+        background-color: transparent;
+        border-radius: 10px;
+        border: none;
+        font-size: 17px;
+        text-align: left;
+        padding: 9px;
+        font-weight: normal;
     }
 
+    QPushButton:hover {
+        background-color: #2B2D31;
+        font-weight: bold;
+        font-size: 20px;
+    }
 '''
 
 
@@ -87,12 +71,12 @@ modo1 ="""
 """
 racha ="""
     background-color: transparent;
-    border: transparent;;      
-    color: white; 
-    font-size: 25px;     
+    border: transparent;
+    color: white;
+    font-size: 25px;
     font-weight: bold;
-    border-radius: 11px;              
-    padding: 10px;                    
+    border-radius: 11px;
+    padding: 10px;
 """
 contadores = '''
            

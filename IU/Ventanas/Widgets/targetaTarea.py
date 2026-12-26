@@ -1,5 +1,4 @@
-from threading import activeCount
-
+from pathlib import Path
 from PySide6.QtCore import Qt, QSize, Signal
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QLabel, QCheckBox, QFrame, QPushButton, QSizePolicy
 from PySide6.QtGui import QIcon
@@ -8,6 +7,8 @@ from IU.Ventanas.Widgets.Style.styles import (estilo_tarea_normal,
     estilo_tarea_completada,
     estilo_label_normal,
     estilo_label_completada)
+
+PICTURES_DIR = Path(__file__).resolve().parents[2] / "pictures"
 
 class tareaTarget(QFrame):
 
@@ -56,8 +57,8 @@ class tareaTarget(QFrame):
         self.checkTrabajo = QCheckBox()
 
 
-        self.iconNormal = QIcon("pictures/delete.svg")
-        self.iconHover = QIcon("pictures/deleteRed.svg")
+        self.iconNormal = QIcon(str(PICTURES_DIR / "delete.svg"))
+        self.iconHover = QIcon(str(PICTURES_DIR / "deleteRed.svg"))
 
 
         self.deleteButton = QPushButton()
@@ -70,12 +71,13 @@ class tareaTarget(QFrame):
 
         self.deleteButton.setStyleSheet('''
         QPushButton {
-        background-color: transparent;
-        border: none;
+            background-color: transparent;
+            border: none;
         }
         QPushButton:hover {
-        background-color: transparent;
-        border: none;
+            background-color: transparent;
+            border: none;
+        }
         ''')
 
 
