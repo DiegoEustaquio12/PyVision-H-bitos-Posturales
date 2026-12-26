@@ -200,6 +200,45 @@ class GestorAlertaPostura:
 
         return self.alerta_sostenida_activa
 
+def _dibujar_linea_punteada(img, p1, p2, color, grosor=1, largo_trazo=12, espacio=9):
+    dx = p2[0] - p1[0]
+    dy = p2[1] - p1[1]
+    dist = math.hypot(dx, dy)
+    if dist < 1:
+        return
+    paso = largo_trazo + espacio
+    num_segmentos = int(dist // paso) + 1
+    ux, uy = dx / dist, dy / dist
+    for i in range(num_segmentos):
+        inicio = i * paso
+        fin = min(inicio + largo_trazo, dist)
+        a = (int(p1[0] + ux * inicio), int(p1[1] + uy * inicio))
+        b = (int(p1[0] + ux * fin), int(p1[1] + uy * fin))
+        cv2.line(img, a, b, color, grosor, cv2.LINE_AA)
+
+
+def _dibujar_reticula_ar(img, centro, radio, color, color_nucleo, principal=True):
+    """Dibuja un nodo estilo HUD/AR con arcos segmentados y centro luminoso."""
+    cx, cy = centro
+    # Arcos exteriores segmentados (4 cuadrantes abiertos)
+    for ang_inicio in (20, 110, 200, 290):
+        cv2.ellipse(
+            img, (cx, cy), (radio, radio), 0,
+            ang_inicio, ang_inicio + 50, color, 2 if principal else 1, cv2.LINE_AA
+        )
+    # Anillo interior oscuro + punto central brillante
+    r_int = max(4, radio // 3)
+    cv2.circle(img, (cx, cy), r_int + 1, OSCURO, -1, cv2.LINE_AA)
+    cv2.circle(img, (cx, cy), r_int, color_nucleo, -1, cv2.LINE_AA)
+    if principal:
+        # Pequeñas marcas de mira (ticks) en los 4 ejes
+        t1, t2 = radio + 3, radio + 8
+        cv2.line(img, (cx - t2, cy), (cx - t1, cy), color_nucleo, 1, cv2.LINE_AA)
+        cv2.line(img, (cx + t1, cy), (cx + t2, cy), color_nucleo, 1, cv2.LINE_AA)
+        cv2.line(img, (cx, cy - t2), (cx, cy - t1), color_nucleo, 1, cv2.LINE_AA)
+        cv2.line(img, (cx, cy + t1), (cx, cy + t2), color_nucleo, 1, cv2.LINE_AA)
+
+
 def dibujar_esqueleto_postura(
     frame,
     nariz, oreja_izq, oreja_der,
@@ -207,17 +246,59 @@ def dibujar_esqueleto_postura(
     cadera_izq, cadera_der, centro_caderas,
     color_estado,
 ):
-    # lineas
+    color_nucleo = tuple(min(255, int(c * 0.40 + 255 * 0.60)) for c in color_estado)
+
+    # Punto ideal vertical arriba de las caderas (plomada de referencia)
+    largo_tronco = int(calcular_distancia(centro_caderas, centro_hombros))
+    plomada_top = (centro_caderas[0], max(0, centro_caderas[1] - largo_tronco))
+
+    # --- CAPA 1: Glow ancho suave ---
+    capa_suave = frame.copy()
+    cv2.line(capa_suave, centro_caderas, centro_hombros, color_estado, 26, cv2.LINE_AA)
+    cv2.line(capa_suave, centro_hombros, nariz, color_estado, 20, cv2.LINE_AA)
+    cv2.line(capa_suave, hombro_izq, hombro_der, color_estado, 20, cv2.LINE_AA)
+    cv2.line(capa_suave, cadera_izq, cadera_der, color_estado, 14, cv2.LINE_AA)
+
+    cv2.addWeighted(capa_suave, 0.14, frame, 0.86, 0, frame)
+
+    # --- CAPA 2: Glow medio + guías punteadas de referencia ---
+    capa_media = frame.copy()
+    cv2.line(capa_media, centro_caderas, centro_hombros, color_estado, 12, cv2.LINE_AA)
+    cv2.line(capa_media, centro_hombros, nariz, color_estado, 10, cv2.LINE_AA)
+    cv2.line(capa_media, hombro_izq, hombro_der, color_estado, 10, cv2.LINE_AA)
+    cv2.line(capa_media, cadera_izq, cadera_der, color_estado, 7, cv2.LINE_AA)
+    # Guía horizontal ideal a la altura del centro de hombros
+    ancho_h = int(calcular_distancia(hombro_izq, hombro_der) * 0.62)
+    nivel_izq = (centro_hombros[0] - ancho_h, centro_hombros[1])
+    nivel_der = (centro_hombros[0] + ancho_h, centro_hombros[1])
+    _dibujar_linea_punteada(capa_media, nivel_izq, nivel_der, BLANCO, grosor=1, largo_trazo=10, espacio=8)
+    # Plomada vertical ideal
+    _dibujar_linea_punteada(capa_media, centro_caderas, plomada_top, BLANCO, grosor=1, largo_trazo=10, espacio=8)
+    # Línea de orejas punteada
+    _dibujar_linea_punteada(capa_media, oreja_izq, oreja_der, color_nucleo, grosor=2, largo_trazo=8, espacio=7)
+
+    cv2.addWeighted(capa_media, 0.35, frame, 0.65, 0, frame)
+
+    # --- CAPA 3: Líneas nítidas de precisión + núcleo luminoso ---
     cv2.line(frame, cadera_izq, cadera_der, color_estado, 2, cv2.LINE_AA)
     cv2.line(frame, hombro_izq, hombro_der, color_estado, 3, cv2.LINE_AA)
-    cv2.line(frame, oreja_izq,  oreja_der,  color_estado, 2, cv2.LINE_AA)
     cv2.line(frame, centro_caderas, centro_hombros, color_estado, 4, cv2.LINE_AA)
-    cv2.line(frame, centro_hombros, nariz,          color_estado, 4, cv2.LINE_AA)
+    cv2.line(frame, centro_hombros, nariz, color_estado, 3, cv2.LINE_AA)
 
-    for punto in [oreja_izq, oreja_der, hombro_izq, hombro_der,
-                  cadera_izq, cadera_der, nariz, centro_hombros, centro_caderas]:
-        cv2.circle(frame, punto, 7, color_estado, -1)
-        cv2.circle(frame, punto, 9, BLANCO, 2)
+    # Núcleo blanco/brillante interior (efecto fibra óptica / neón)
+    cv2.line(frame, centro_caderas, centro_hombros, color_nucleo, 1, cv2.LINE_AA)
+    cv2.line(frame, centro_hombros, nariz, color_nucleo, 1, cv2.LINE_AA)
+    cv2.line(frame, hombro_izq, hombro_der, color_nucleo, 1, cv2.LINE_AA)
+
+    # --- CAPA 4: Retículas AR en nodos ---
+    _dibujar_reticula_ar(frame, hombro_izq, 16, color_estado, color_nucleo, principal=True)
+    _dibujar_reticula_ar(frame, hombro_der, 16, color_estado, color_nucleo, principal=True)
+    _dibujar_reticula_ar(frame, centro_hombros, 18, color_estado, color_nucleo, principal=True)
+    _dibujar_reticula_ar(frame, nariz, 14, color_estado, color_nucleo, principal=True)
+    _dibujar_reticula_ar(frame, centro_caderas, 14, color_estado, color_nucleo, principal=False)
+
+    for punto in (oreja_izq, oreja_der, cadera_izq, cadera_der):
+        _dibujar_reticula_ar(frame, punto, 10, color_estado, color_nucleo, principal=False)
 
 
 def dibujar_hud_metricas(
